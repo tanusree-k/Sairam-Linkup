@@ -28,7 +28,7 @@ class _AnnouncementsScreenState extends State<AnnouncementsScreen> {
   Widget build(BuildContext context) {
     final demo = context.watch<DemoProvider>();
     final provider = context.watch<AnnouncementProvider>();
-    final isStaff = demo.activeUser.role == UserRole.staff;
+    final isStaff = demo.activeUser.role == UserRole.staff || demo.activeUser.role == UserRole.management;
 
     return Scaffold(
       backgroundColor: AppColors.background,

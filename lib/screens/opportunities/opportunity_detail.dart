@@ -21,11 +21,11 @@ class OpportunityDetail extends StatelessWidget {
       case OpportunityType.internship:
         return AppColors.primary;
       case OpportunityType.fullTime:
-        return AppColors.secondary;
+        return AppColors.primary;
       case OpportunityType.partTime:
         return AppColors.warning;
       case OpportunityType.research:
-        return const Color(0xFF8B5CF6);
+        return AppColors.primary;
     }
   }
 

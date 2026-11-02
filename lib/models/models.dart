@@ -1,7 +1,7 @@
 // lib/models/models.dart
 // All data models for Sairam LinkUp
 
-enum UserRole { student, staff, alumni }
+enum UserRole { student, staff, management }
 enum Department {
   cse, ece, me, ce, it, eee;
 
@@ -68,7 +68,7 @@ class UserModel {
     switch (role) {
       case UserRole.student: return 'Student';
       case UserRole.staff: return 'Staff';
-      case UserRole.alumni: return 'Alumni';
+      case UserRole.management: return 'Management';
     }
   }
 }
@@ -257,13 +257,13 @@ class Person {
     switch (role) {
       case UserRole.student: return 'Student';
       case UserRole.staff: return 'Staff';
-      case UserRole.alumni: return 'Alumni';
+      case UserRole.management: return 'Management';
     }
   }
 
   String get subtitle {
-    if (role == UserRole.staff) return title ?? department.shortName;
-    if (role == UserRole.alumni) return 'Batch ${batch ?? "N/A"} · ${department.shortName}';
+    if (role == UserRole.staff) return title ?? 'Faculty · ${department.shortName}';
+    if (role == UserRole.management) return title ?? 'Management · ${department.shortName}';
     return 'Year ${year ?? "?"} · ${department.shortName}';
   }
 }

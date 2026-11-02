@@ -25,7 +25,7 @@ class AboutScreen extends StatelessWidget {
               background: Container(
                 decoration: const BoxDecoration(
                   gradient: LinearGradient(
-                    colors: [Color(0xFF0369A1), AppColors.primary, Color(0xFF38BDF8)],
+                    colors: [AppColors.primaryDark, AppColors.primary],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   ),
@@ -127,7 +127,7 @@ class AboutScreen extends StatelessWidget {
                         child: _buildAccreditationCard(
                           title: 'Autonomous',
                           subtitle: 'Anna University Affiliated',
-                          color: const Color(0xFF8B5CF6),
+                          color: AppColors.primary,
                         ),
                       ),
                     ],
@@ -213,7 +213,7 @@ class AboutScreen extends StatelessWidget {
                             icon: Icons.groups_rounded,
                             title: '30+ Active Student Clubs',
                             description: 'Cultural, technical, coding, robotic, sports, and societal clubs enrich student life.',
-                            color: const Color(0xFF8B5CF6),
+                            color: AppColors.primary,
                           ),
                         ],
                       ),

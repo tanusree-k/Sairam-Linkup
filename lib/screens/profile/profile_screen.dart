@@ -18,19 +18,7 @@ class ProfileScreen extends StatelessWidget {
     final eventProvider = context.watch<EventProvider>();
     final oppProvider = context.watch<OpportunityProvider>();
     final user = demoProvider.activeUser;
-
-    Color roleColor;
-    switch (user.role) {
-      case UserRole.student:
-        roleColor = AppColors.primary;
-        break;
-      case UserRole.staff:
-        roleColor = AppColors.secondary;
-        break;
-      case UserRole.alumni:
-        roleColor = const Color(0xFF8B5CF6);
-        break;
-    }
+    final roleColor = AppColors.primary;
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -149,7 +137,7 @@ class ProfileScreen extends StatelessWidget {
                     icon: Icons.work_rounded,
                     count: '${oppProvider.saved.length}',
                     label: 'Saved Jobs',
-                    color: const Color(0xFF8B5CF6),
+                    color: AppColors.primary,
                   ),
                 ),
               ],
@@ -189,10 +177,10 @@ class ProfileScreen extends StatelessWidget {
                       _buildPrivilegeRow('🗓️ Create and schedule campus events with venue details'),
                       _buildPrivilegeRow('Access department information and laboratory resources'),
                     ] else ...[
-                      _buildPrivilegeRow('Browse college news and updates for your department (${user.department.shortName})'),
-                      _buildPrivilegeRow('Explore placement opportunities, career openings, and research positions'),
-                      _buildPrivilegeRow('Connect with students, fellow alumni, and faculty in the directory'),
-                      _buildPrivilegeRow('Personalized alumni department views'),
+                      _buildPrivilegeRow('Oversee college-wide governance, circulars, and departmental metrics'),
+                      _buildPrivilegeRow('Publish official campus directives, schedules, and policy updates'),
+                      _buildPrivilegeRow('Access comprehensive faculty, student, and institutional records'),
+                      _buildPrivilegeRow('Manage campus initiatives, accreditations, and event authorizations'),
                     ],
                   ],
                 ),

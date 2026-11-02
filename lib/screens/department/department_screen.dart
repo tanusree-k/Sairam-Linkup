@@ -109,7 +109,7 @@ class _DepartmentScreenState extends State<DepartmentScreen> with SingleTickerPr
                 background: Container(
                   decoration: const BoxDecoration(
                     gradient: LinearGradient(
-                      colors: [AppColors.primaryDark, AppColors.primary, Color(0xFF38BDF8)],
+                      colors: [AppColors.primaryDark, AppColors.primary],
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                     ),
@@ -134,17 +134,17 @@ class _DepartmentScreenState extends State<DepartmentScreen> with SingleTickerPr
                                   style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w600),
                                 ),
                               ),
-                              if (activeUser.role == UserRole.alumni && activeUser.department == _selectedDept) ...[
+                              if (activeUser.role == UserRole.management) ...[
                                 const SizedBox(width: 8),
                                 Container(
                                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                                   decoration: BoxDecoration(
-                                    color: const Color(0xFF8B5CF6),
+                                    color: Colors.white.withOpacity(0.2),
                                     borderRadius: BorderRadius.circular(10),
                                   ),
-                                  child: Text(
-                                    'Alumni Affiliation (${activeUser.batch ?? "Graduate"})',
-                                    style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
+                                  child: const Text(
+                                    'Institutional Oversight',
+                                    style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
                                   ),
                                 ),
                               ],
@@ -242,7 +242,7 @@ class _DepartmentScreenState extends State<DepartmentScreen> with SingleTickerPr
                 icon: Icons.science_rounded,
                 count: '${info.labs.length}',
                 label: 'Labs',
-                color: const Color(0xFF8B5CF6),
+                color: AppColors.primary,
               ),
             ),
           ],
@@ -367,7 +367,7 @@ class _DepartmentScreenState extends State<DepartmentScreen> with SingleTickerPr
               children: [
                 const Row(
                   children: [
-                    Icon(Icons.biotech_rounded, color: Color(0xFF8B5CF6), size: 20),
+                    Icon(Icons.biotech_rounded, color: AppColors.primary, size: 20),
                     SizedBox(width: 8),
                     Text(
                       'Laboratories & Centers',

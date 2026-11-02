@@ -49,14 +49,7 @@ class _AppShellState extends State<AppShell> {
   static const int _bottomNavCount = 5;
 
   Color _roleColor(UserRole role) {
-    switch (role) {
-      case UserRole.student:
-        return AppColors.primary;
-      case UserRole.staff:
-        return AppColors.secondary;
-      case UserRole.alumni:
-        return const Color(0xFF8B5CF6);
-    }
+    return AppColors.primary;
   }
 
   @override

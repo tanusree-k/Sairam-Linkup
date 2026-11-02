@@ -111,10 +111,10 @@ class _PeopleScreenState extends State<PeopleScreen> {
                       ),
                       const SizedBox(width: 8),
                       _buildChip(
-                        label: 'Alumni',
-                        isSelected: provider.filterRole == UserRole.alumni,
+                        label: 'Management',
+                        isSelected: provider.filterRole == UserRole.management,
                         onTap: () => provider.setRoleFilter(
-                          provider.filterRole == UserRole.alumni ? null : UserRole.alumni,
+                          provider.filterRole == UserRole.management ? null : UserRole.management,
                         ),
                       ),
                       const SizedBox(width: 12),

@@ -5,12 +5,14 @@ import '../data/mock_data.dart';
 
 // ── Demo Provider ─────────────────────────────────────────────────────────────
 class DemoProvider extends ChangeNotifier {
-  UserModel? _activeUser = demoUsers[0];
+  UserModel? _activeUser;
   bool _isDark = false;
+  final List<UserModel> _users = List.from(demoUsers);
 
   UserModel get activeUser => _activeUser ?? demoUsers[0];
   bool get isSignedIn => _activeUser != null;
   bool get isDark => _isDark;
+  List<UserModel> get users => _users;
 
   void signIn(UserModel user) {
     _activeUser = user;
@@ -22,15 +24,93 @@ class DemoProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  bool loginWithCredentials({
+    required String email,
+    required String password,
+    required UserRole role,
+  }) {
+    final cleanEmail = email.trim().toLowerCase();
+
+    UserModel? found;
+    try {
+      found = _users.firstWhere(
+        (u) => u.email.toLowerCase() == cleanEmail && u.role == role,
+      );
+    } catch (_) {
+      try {
+        final p = mockPeople.firstWhere(
+          (p) => p.email.toLowerCase() == cleanEmail && p.role == role,
+        );
+        found = UserModel(
+          id: p.id,
+          name: p.name,
+          role: p.role,
+          department: p.department,
+          year: p.year,
+          batch: p.batch,
+          title: p.title,
+          skills: p.skills,
+          email: p.email,
+        );
+      } catch (_) {
+        final generatedName = cleanEmail.contains('@')
+            ? cleanEmail.split('@')[0].split('.').map((s) => s.isEmpty ? '' : '${s[0].toUpperCase()}${s.substring(1)}').join(' ')
+            : cleanEmail;
+        found = UserModel(
+          id: 'u_${DateTime.now().millisecondsSinceEpoch}',
+          name: generatedName.isNotEmpty ? generatedName : 'Sairam Member',
+          role: role,
+          department: Department.cse,
+          year: role == UserRole.student ? '3' : null,
+          title: role == UserRole.staff ? 'Faculty' : role == UserRole.management ? 'Administrator' : null,
+          email: cleanEmail,
+          bio: 'Authenticated Sairam LinkUp member.',
+          skills: ['Academics', 'Collaboration'],
+        );
+      }
+    }
+
+    _activeUser = found;
+    notifyListeners();
+    return true;
+  }
+
+  UserModel signUp({
+    required String name,
+    required String email,
+    required UserRole role,
+    required Department department,
+    String? year,
+    String? title,
+    String? batch,
+  }) {
+    final newUser = UserModel(
+      id: 'u_${DateTime.now().millisecondsSinceEpoch}',
+      name: name.trim(),
+      role: role,
+      department: department,
+      year: year,
+      title: title,
+      batch: batch,
+      email: email.trim(),
+      bio: 'Registered ${role == UserRole.student ? "Student" : role == UserRole.staff ? "Faculty" : "Management"} member at Sairam.',
+      skills: ['Campus Network', 'Innovation'],
+    );
+    _users.add(newUser);
+    _activeUser = newUser;
+    notifyListeners();
+    return newUser;
+  }
+
   void switchUser(int index) {
-    if (index < demoUsers.length) {
-      _activeUser = demoUsers[index];
+    if (index < _users.length) {
+      _activeUser = _users[index];
       notifyListeners();
     }
   }
 
   void switchRole(UserRole role) {
-    final matching = demoUsers.where((u) => u.role == role).toList();
+    final matching = _users.where((u) => u.role == role).toList();
     if (matching.isNotEmpty) {
       _activeUser = matching.first;
       notifyListeners();

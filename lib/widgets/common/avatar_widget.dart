@@ -35,12 +35,7 @@ class AvatarWidget extends StatelessWidget {
 
   Color _colorFor() {
     if (color != null) return color!;
-    if (role == null) return AppColors.primary;
-    switch (role!) {
-      case UserRole.student: return AppColors.primary;
-      case UserRole.staff: return AppColors.secondary;
-      case UserRole.alumni: return const Color(0xFF8B5CF6);
-    }
+    return AppColors.primary;
   }
 
   @override
@@ -81,19 +76,13 @@ class RoleBadge extends StatelessWidget {
 
   const RoleBadge({super.key, required this.role});
 
-  Color get _color {
-    switch (role) {
-      case UserRole.student: return AppColors.primary;
-      case UserRole.staff: return AppColors.secondary;
-      case UserRole.alumni: return const Color(0xFF8B5CF6);
-    }
-  }
+  Color get _color => AppColors.primary;
 
   String get _label {
     switch (role) {
       case UserRole.student: return 'Student';
       case UserRole.staff: return 'Staff';
-      case UserRole.alumni: return 'Alumni';
+      case UserRole.management: return 'Management';
     }
   }
 

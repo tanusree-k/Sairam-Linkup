@@ -26,7 +26,7 @@ class _EventsScreenState extends State<EventsScreen> {
   Widget build(BuildContext context) {
     final demo = context.watch<DemoProvider>();
     final provider = context.watch<EventProvider>();
-    final isStaff = demo.activeUser.role == UserRole.staff;
+    final isStaff = demo.activeUser.role == UserRole.staff || demo.activeUser.role == UserRole.management;
 
     final cat = _selectedCategory;
     final items = cat == null ? provider.items : provider.items.where((e) => e.category == cat).toList();

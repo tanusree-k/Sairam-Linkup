@@ -17,16 +17,7 @@ class PersonDetail extends StatefulWidget {
 class _PersonDetailState extends State<PersonDetail> {
   bool _isConnected = false;
 
-  Color get _roleColor {
-    switch (widget.person.role) {
-      case UserRole.student:
-        return AppColors.primary;
-      case UserRole.staff:
-        return AppColors.secondary;
-      case UserRole.alumni:
-        return const Color(0xFF8B5CF6);
-    }
-  }
+  Color get _roleColor => AppColors.primary;
 
   @override
   Widget build(BuildContext context) {
@@ -251,7 +242,7 @@ class _PersonDetailState extends State<PersonDetail> {
                   children: [
                     const Row(
                       children: [
-                        Icon(Icons.school_rounded, color: Color(0xFF8B5CF6), size: 20),
+                        Icon(Icons.school_rounded, color: AppColors.primary, size: 20),
                         SizedBox(width: 8),
                         Text(
                           'Community Affiliation',
