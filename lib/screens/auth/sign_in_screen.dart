@@ -32,7 +32,7 @@ class _SignInScreenState extends State<SignInScreen> {
   final _signupPasswordController = TextEditingController();
   final _signupConfirmPasswordController = TextEditingController();
   final _signupExtraController = TextEditingController(); // Register No / Designation
-  Department _signupDept = Department.cse;
+  Department _signupDept = Department.cce;
   String _signupYear = '3';
   bool _obscureSignupPassword = true;
   bool _obscureConfirmPassword = true;
@@ -58,15 +58,15 @@ class _SignInScreenState extends State<SignInScreen> {
   void _fillDefaultLoginForRole(UserRole role) {
     switch (role) {
       case UserRole.student:
-        _loginEmailController.text = 'tanusree@sairam.edu.in';
+        _loginEmailController.text = 'tanusree.k@sairam.edu.in';
         _loginPasswordController.text = 'sairam123';
         break;
       case UserRole.staff:
-        _loginEmailController.text = 'elakkiarani@sairam.edu.in';
+        _loginEmailController.text = 'pachhaiammal.priya@sairam.edu.in';
         _loginPasswordController.text = 'sairam123';
         break;
       case UserRole.management:
-        _loginEmailController.text = 'harini.dean@sairam.edu.in';
+        _loginEmailController.text = 'management@sairam.edu.in';
         _loginPasswordController.text = 'sairam123';
         break;
     }
@@ -407,10 +407,10 @@ class _SignInScreenState extends State<SignInScreen> {
           keyboardType: TextInputType.emailAddress,
           decoration: InputDecoration(
             hintText: _selectedRole == UserRole.student
-                ? 'e.g. tanusree@sairam.edu.in'
+                ? 'e.g. tanusree.k@sairam.edu.in'
                 : _selectedRole == UserRole.staff
-                    ? 'e.g. elakkiarani@sairam.edu.in'
-                    : 'e.g. harini.dean@sairam.edu.in',
+                    ? 'e.g. pachhaiammal.priya@sairam.edu.in'
+                    : 'e.g. management@sairam.edu.in',
             prefixIcon: const Icon(Icons.alternate_email_rounded, size: 20, color: AppColors.primary),
           ),
         ),
@@ -554,7 +554,7 @@ class _SignInScreenState extends State<SignInScreen> {
             controller: _signupNameController,
             validator: (v) => (v == null || v.trim().isEmpty) ? 'Please enter your name' : null,
             decoration: const InputDecoration(
-              hintText: 'e.g. Tanusree / Elakkia Rani',
+              hintText: 'e.g. Tanusree K / Dr. Pachhaiammal Priya',
               prefixIcon: Icon(Icons.person_outline_rounded, size: 20, color: AppColors.primary),
             ),
           ),

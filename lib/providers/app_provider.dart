@@ -34,12 +34,16 @@ class DemoProvider extends ChangeNotifier {
     UserModel? found;
     try {
       found = _users.firstWhere(
-        (u) => u.email.toLowerCase() == cleanEmail && u.role == role,
+        (u) =>
+            (u.email.toLowerCase() == cleanEmail || u.name.toLowerCase() == cleanEmail) &&
+            u.role == role,
       );
     } catch (_) {
       try {
         final p = mockPeople.firstWhere(
-          (p) => p.email.toLowerCase() == cleanEmail && p.role == role,
+          (p) =>
+              (p.email.toLowerCase() == cleanEmail || p.name.toLowerCase() == cleanEmail) &&
+              p.role == role,
         );
         found = UserModel(
           id: p.id,
@@ -60,7 +64,7 @@ class DemoProvider extends ChangeNotifier {
           id: 'u_${DateTime.now().millisecondsSinceEpoch}',
           name: generatedName.isNotEmpty ? generatedName : 'Sairam Member',
           role: role,
-          department: Department.cse,
+          department: Department.cce,
           year: role == UserRole.student ? '3' : null,
           title: role == UserRole.staff ? 'Faculty' : role == UserRole.management ? 'Administrator' : null,
           email: cleanEmail,

@@ -167,7 +167,7 @@ class ProfileScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 12),
                     if (user.role == UserRole.student) ...[
-                      _buildPrivilegeRow('Browse college and CSE department notices'),
+                      _buildPrivilegeRow('Browse college and ${user.department.shortName} department notices'),
                       _buildPrivilegeRow('View full weekly academic timetable and class locations'),
                       _buildPrivilegeRow('RSVP to campus workshops and technical hackathons'),
                       _buildPrivilegeRow('Save career opportunities and track demo job applications'),

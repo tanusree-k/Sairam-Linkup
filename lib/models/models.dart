@@ -3,10 +3,11 @@
 
 enum UserRole { student, staff, management }
 enum Department {
-  cse, ece, me, ce, it, eee;
+  cce, cse, ece, me, ce, it, eee;
 
   String get displayName {
     switch (this) {
+      case Department.cce: return 'Computer and Communication Engineering';
       case Department.cse: return 'Computer Science & Engineering';
       case Department.ece: return 'Electronics & Communication Engineering';
       case Department.me: return 'Mechanical Engineering';
@@ -18,6 +19,7 @@ enum Department {
 
   String get shortName {
     switch (this) {
+      case Department.cce: return 'CCE';
       case Department.cse: return 'CSE';
       case Department.ece: return 'ECE';
       case Department.me: return 'ME';

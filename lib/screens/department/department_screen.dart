@@ -448,7 +448,8 @@ class _DepartmentScreenState extends State<DepartmentScreen> with SingleTickerPr
   Widget _buildStudentsTab() {
     final people = mockPeople
         .where((p) => p.department == _selectedDept && p.role == UserRole.student)
-        .toList();
+        .toList()
+      ..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
 
     if (people.isEmpty) {
       return Center(
