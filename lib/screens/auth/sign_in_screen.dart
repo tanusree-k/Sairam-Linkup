@@ -39,12 +39,6 @@ class _SignInScreenState extends State<SignInScreen> {
   bool _obscureConfirmPassword = true;
 
   @override
-  void initState() {
-    super.initState();
-    _fillDefaultLoginForRole(_selectedRole);
-  }
-
-  @override
   void dispose() {
     _loginEmailController.dispose();
     _loginPasswordController.dispose();
@@ -56,23 +50,6 @@ class _SignInScreenState extends State<SignInScreen> {
     super.dispose();
   }
 
-  void _fillDefaultLoginForRole(UserRole role) {
-    switch (role) {
-      case UserRole.student:
-        _loginEmailController.text = 'sit23co005@sairamtap.edu.in';
-        _loginPasswordController.text = 'sairam123';
-        break;
-      case UserRole.staff:
-        _loginEmailController.text = 'pachhaiammal.priya@sairam.edu.in';
-        _loginPasswordController.text = 'sairam123';
-        break;
-      case UserRole.management:
-        _loginEmailController.text = 'management@sairam.edu.in';
-        _loginPasswordController.text = 'sairam123';
-        break;
-    }
-  }
-
   void _onRoleChanged(UserRole role) {
     setState(() {
       _selectedRole = role;
@@ -80,7 +57,8 @@ class _SignInScreenState extends State<SignInScreen> {
       if (role == UserRole.student) {
         _isSignUp = false;
       }
-      _fillDefaultLoginForRole(role);
+      _loginEmailController.clear();
+      _loginPasswordController.clear();
     });
   }
 
