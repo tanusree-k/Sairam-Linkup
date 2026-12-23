@@ -17,9 +17,9 @@ class OpportunityCard extends StatelessWidget {
   Color get _typeColor {
     switch (opp.type) {
       case OpportunityType.internship: return AppColors.primary;
-      case OpportunityType.fullTime: return AppColors.primary;
+      case OpportunityType.fullTime: return AppColors.success;
       case OpportunityType.partTime: return AppColors.warning;
-      case OpportunityType.research: return AppColors.primary;
+      case OpportunityType.research: return AppColors.academic;
     }
   }
 

@@ -25,14 +25,14 @@ class _AppShellState extends State<AppShell> {
   int _selectedIndex = 0;
 
   final List<_NavItem> _navItems = const [
-    _NavItem(icon: Icons.home_rounded, label: 'Home'),
-    _NavItem(icon: Icons.campaign_rounded, label: 'Announcements'),
-    _NavItem(icon: Icons.work_rounded, label: 'Opportunities'),
-    _NavItem(icon: Icons.school_rounded, label: 'Department'),
-    _NavItem(icon: Icons.event_rounded, label: 'Events'),
-    _NavItem(icon: Icons.people_rounded, label: 'People'),
-    _NavItem(icon: Icons.person_rounded, label: 'Profile'),
-    _NavItem(icon: Icons.info_rounded, label: 'About'),
+    _NavItem(icon: Icons.home_outlined, activeIcon: Icons.home_rounded, label: 'Home'),
+    _NavItem(icon: Icons.campaign_outlined, activeIcon: Icons.campaign_rounded, label: 'Announcements'),
+    _NavItem(icon: Icons.work_outline_rounded, activeIcon: Icons.work_rounded, label: 'Opportunities'),
+    _NavItem(icon: Icons.school_outlined, activeIcon: Icons.school_rounded, label: 'Department'),
+    _NavItem(icon: Icons.event_outlined, activeIcon: Icons.event_rounded, label: 'Events'),
+    _NavItem(icon: Icons.people_outline_rounded, activeIcon: Icons.people_rounded, label: 'People'),
+    _NavItem(icon: Icons.person_outline_rounded, activeIcon: Icons.person_rounded, label: 'Profile'),
+    _NavItem(icon: Icons.info_outline_rounded, activeIcon: Icons.info_rounded, label: 'About'),
   ];
 
   late final List<Widget> _screens = [
@@ -49,31 +49,47 @@ class _AppShellState extends State<AppShell> {
   static const int _bottomNavCount = 5;
 
   Color _roleColor(UserRole role) {
-    return AppColors.primary;
+    switch (role) {
+      case UserRole.student:
+        return AppColors.studentAccent;
+      case UserRole.staff:
+        return AppColors.staffAccent;
+      case UserRole.management:
+        return AppColors.managementAccent;
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final width = MediaQuery.of(context).size.width;
-    final isWide = width >= 700;
+    final isDesktop = width >= 960;
+    final isTablet = width >= 700 && width < 960;
+    final isWide = isDesktop || isTablet;
     final demo = context.watch<DemoProvider>();
     final user = demo.activeUser;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: isDark ? const Color(0xFF0B1120) : AppColors.background,
       body: SafeArea(
         child: Column(
           children: [
-            // Top Bar with 'S' logo, Sairam LinkUp name, and Top Logout button
-            _buildTopBar(context, user, isWide),
+            _buildTopBar(context, user, width, isDark),
             Expanded(
               child: Row(
                 children: [
-                  if (isWide) _buildNavRail(),
+                  if (isDesktop) _buildSidebar(context, isDark),
+                  if (isTablet) _buildNavRail(isDark),
                   Expanded(
-                    child: IndexedStack(
-                      index: _selectedIndex,
-                      children: _screens,
+                    child: Align(
+                      alignment: Alignment.topCenter,
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 1120),
+                        child: IndexedStack(
+                          index: _selectedIndex,
+                          children: _screens,
+                        ),
+                      ),
                     ),
                   ),
                 ],
@@ -82,121 +98,150 @@ class _AppShellState extends State<AppShell> {
           ],
         ),
       ),
-      bottomNavigationBar: isWide ? null : _buildBottomNav(context),
+      bottomNavigationBar: isWide ? null : _buildBottomNav(context, isDark),
     );
   }
 
-  Widget _buildTopBar(BuildContext context, UserModel user, bool isWide) {
+  Widget _buildTopBar(BuildContext context, UserModel user, double width, bool isDark) {
     final rColor = _roleColor(user.role);
-    final width = MediaQuery.of(context).size.width;
+    final surfaceColor = isDark ? const Color(0xFF111827) : AppColors.surface;
+    final borderColor = isDark ? const Color(0xFF1F2937) : AppColors.border;
 
     return Container(
       height: 60,
       padding: const EdgeInsets.symmetric(horizontal: 16),
       decoration: BoxDecoration(
-        color: AppColors.surface,
-        border: Border(bottom: BorderSide(color: AppColors.border.withOpacity(0.6))),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.04),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        color: surfaceColor,
+        border: Border(bottom: BorderSide(color: borderColor)),
       ),
       child: Row(
         children: [
-          // Top Left Corner: Simple Logo 'S' + Sairam LinkUp name
+          // Brand Emblem
           Container(
-            width: 36,
-            height: 36,
+            width: 34,
+            height: 34,
             decoration: BoxDecoration(
               gradient: const LinearGradient(
-                colors: [AppColors.primary, AppColors.secondary],
+                colors: [AppColors.primaryDark, AppColors.primary],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
               borderRadius: BorderRadius.circular(10),
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.primary.withOpacity(0.3),
-                  blurRadius: 6,
-                  offset: const Offset(0, 2),
-                ),
-              ],
             ),
             child: const Center(
               child: Text(
                 'S',
                 style: TextStyle(
                   color: Colors.white,
-                  fontSize: 22,
-                  fontWeight: FontWeight.w900,
+                  fontSize: 19,
+                  fontWeight: FontWeight.w800,
                   letterSpacing: -0.5,
                 ),
               ),
             ),
           ),
           const SizedBox(width: 10),
-          const Text(
+          Text(
             'Sairam LinkUp',
             style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w800,
-              color: AppColors.textPrimary,
+              color: isDark ? Colors.white : AppColors.textPrimary,
               letterSpacing: -0.3,
             ),
           ),
+          if (width >= 600) ...[
+            const SizedBox(width: 8),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+              decoration: BoxDecoration(
+                color: isDark ? const Color(0xFF1F2937) : AppColors.surfaceVariant,
+                borderRadius: BorderRadius.circular(6),
+                border: Border.all(color: borderColor),
+              ),
+              child: Text(
+                user.department.shortName,
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  color: isDark ? const Color(0xFFD1D5DB) : AppColors.textSecondary,
+                ),
+              ),
+            ),
+          ],
 
           const Spacer(),
 
-          // Active User Persona Pill
-          if (width >= 450) ...[
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-              decoration: BoxDecoration(
-                color: rColor.withOpacity(0.1),
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: rColor.withOpacity(0.25)),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  AvatarWidget(initials: user.initials, size: 20, role: user.role),
-                  const SizedBox(width: 6),
-                  Text(
-                    width >= 650 ? '${user.name} (${user.roleLabel})' : user.roleLabel,
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      color: rColor,
+          // Active User Profile Pill (Clickable -> Profile)
+          if (width >= 440) ...[
+            InkWell(
+              onTap: () => setState(() => _selectedIndex = 6),
+              borderRadius: BorderRadius.circular(20),
+              child: Container(
+                padding: const EdgeInsets.fromLTRB(5, 4, 10, 4),
+                decoration: BoxDecoration(
+                  color: isDark ? const Color(0xFF1F2937) : AppColors.surfaceVariant,
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: borderColor),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    AvatarWidget(initials: user.initials, size: 24, role: user.role),
+                    const SizedBox(width: 8),
+                    Text(
+                      width >= 680 ? user.name : user.roleLabel,
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: isDark ? Colors.white : AppColors.textPrimary,
+                      ),
                     ),
-                  ),
-                ],
+                    if (width >= 680) ...[
+                      const SizedBox(width: 6),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                        decoration: BoxDecoration(
+                          color: rColor.withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Text(
+                          user.roleLabel,
+                          style: TextStyle(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w700,
+                            color: rColor,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
               ),
             ),
-            const SizedBox(width: 10),
+            const SizedBox(width: 8),
           ],
 
-          // Top Logout Button to switch between users
-          OutlinedButton.icon(
+          // Clean Sign Out Button
+          TextButton.icon(
             onPressed: () {
               context.read<DemoProvider>().logout();
             },
-            icon: const Icon(Icons.logout_rounded, size: 16, color: AppColors.error),
-            label: const Text(
-              'Logout',
-              style: TextStyle(
+            icon: const Icon(Icons.logout_rounded, size: 16, color: AppColors.textSecondary),
+            label: Text(
+              width >= 500 ? 'Sign out' : '',
+              style: const TextStyle(
                 fontSize: 12,
-                fontWeight: FontWeight.w700,
-                color: AppColors.error,
+                fontWeight: FontWeight.w600,
+                color: AppColors.textSecondary,
               ),
             ),
-            style: OutlinedButton.styleFrom(
-              side: BorderSide(color: AppColors.error.withOpacity(0.35)),
-              backgroundColor: AppColors.error.withOpacity(0.06),
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+            style: TextButton.styleFrom(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
+                side: BorderSide(color: borderColor),
+              ),
             ),
           ),
         ],
@@ -204,29 +249,156 @@ class _AppShellState extends State<AppShell> {
     );
   }
 
-  Widget _buildNavRail() {
+  Widget _buildSidebar(BuildContext context, bool isDark) {
+    final surfaceColor = isDark ? const Color(0xFF111827) : AppColors.surface;
+    final borderColor = isDark ? const Color(0xFF1F2937) : AppColors.border;
+
     return Container(
+      width: 228,
       decoration: BoxDecoration(
-        color: AppColors.surface,
-        border: Border(right: BorderSide(color: AppColors.border)),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.primary.withOpacity(0.06),
-            blurRadius: 20,
-            offset: const Offset(4, 0),
+        color: surfaceColor,
+        border: Border(right: BorderSide(color: borderColor)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const SizedBox(height: 16),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 4),
+            child: Text(
+              'CAMPUS',
+              style: TextStyle(
+                fontSize: 10,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 1.1,
+                color: isDark ? const Color(0xFF6B7280) : AppColors.textMuted,
+              ),
+            ),
+          ),
+          ...List.generate(6, (i) => _buildSidebarItem(i, _navItems[i], isDark)),
+          const SizedBox(height: 12),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 18),
+            child: Divider(color: borderColor, height: 1),
+          ),
+          const SizedBox(height: 12),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 4),
+            child: Text(
+              'ACCOUNT',
+              style: TextStyle(
+                fontSize: 10,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 1.1,
+                color: isDark ? const Color(0xFF6B7280) : AppColors.textMuted,
+              ),
+            ),
+          ),
+          ...List.generate(2, (offset) {
+            final i = offset + 6;
+            return _buildSidebarItem(i, _navItems[i], isDark);
+          }),
+          const Spacer(),
+          Padding(
+            padding: const EdgeInsets.all(14),
+            child: Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: isDark ? const Color(0xFF1F2937) : AppColors.background,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: borderColor),
+              ),
+              child: Row(
+                children: [
+                  const Icon(Icons.verified_rounded, size: 16, color: AppColors.primary),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      'Sairam Institute of Technology',
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                        color: isDark ? const Color(0xFFD1D5DB) : AppColors.textSecondary,
+                      ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildSidebarItem(int index, _NavItem item, bool isDark) {
+    final isSelected = _selectedIndex == index;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: () => setState(() => _selectedIndex = index),
+          borderRadius: BorderRadius.circular(10),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 160),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            decoration: BoxDecoration(
+              color: isSelected
+                  ? (isDark ? AppColors.primary.withValues(alpha: 0.18) : AppColors.clayBlue)
+                  : Colors.transparent,
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Row(
+              children: [
+                Icon(
+                  isSelected ? item.activeIcon : item.icon,
+                  size: 20,
+                  color: isSelected
+                      ? (isDark ? AppColors.primaryLight : AppColors.primary)
+                      : (isDark ? const Color(0xFF9CA3AF) : AppColors.textSecondary),
+                ),
+                const SizedBox(width: 12),
+                Text(
+                  item.label,
+                  style: TextStyle(
+                    fontSize: 13.5,
+                    fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                    color: isSelected
+                        ? (isDark ? Colors.white : AppColors.primary)
+                        : (isDark ? const Color(0xFFD1D5DB) : AppColors.textPrimary),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildNavRail(bool isDark) {
+    final surfaceColor = isDark ? const Color(0xFF111827) : AppColors.surface;
+    final borderColor = isDark ? const Color(0xFF1F2937) : AppColors.border;
+
+    return Container(
+      decoration: BoxDecoration(
+        color: surfaceColor,
+        border: Border(right: BorderSide(color: borderColor)),
       ),
       child: NavigationRail(
         selectedIndex: _selectedIndex,
         onDestinationSelected: (i) => setState(() => _selectedIndex = i),
         extended: false,
-        minWidth: 72,
+        minWidth: 74,
         labelType: NavigationRailLabelType.all,
         backgroundColor: Colors.transparent,
         destinations: _navItems
             .map((item) => NavigationRailDestination(
                   icon: Icon(item.icon),
+                  selectedIcon: Icon(item.activeIcon),
                   label: Text(item.label, style: const TextStyle(fontSize: 10)),
                 ))
             .toList(),
@@ -234,23 +406,19 @@ class _AppShellState extends State<AppShell> {
     );
   }
 
-  Widget _buildBottomNav(BuildContext context) {
+  Widget _buildBottomNav(BuildContext context, bool isDark) {
     final displayIndex = _selectedIndex < _bottomNavCount ? _selectedIndex : _bottomNavCount - 1;
+    final surfaceColor = isDark ? const Color(0xFF111827) : AppColors.surface;
+    final borderColor = isDark ? const Color(0xFF1F2937) : AppColors.border;
 
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.surface,
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.primary.withOpacity(0.08),
-            blurRadius: 20,
-            offset: const Offset(0, -4),
-          )
-        ],
+        color: surfaceColor,
+        border: Border(top: BorderSide(color: borderColor)),
       ),
       child: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
@@ -259,8 +427,8 @@ class _AppShellState extends State<AppShell> {
                   .toList()
                   .asMap()
                   .entries
-                  .map((e) => _buildNavItem(e.key, e.value, e.key == displayIndex)),
-              _buildMoreButton(context, displayIndex == 4),
+                  .map((e) => _buildNavItem(e.key, e.value, e.key == displayIndex, isDark)),
+              _buildMoreButton(context, displayIndex == 4, isDark),
             ],
           ),
         ),
@@ -268,25 +436,31 @@ class _AppShellState extends State<AppShell> {
     );
   }
 
-  Widget _buildNavItem(int index, _NavItem item, bool isSelected) {
+  Widget _buildNavItem(int index, _NavItem item, bool isSelected, bool isDark) {
     return GestureDetector(
       onTap: () => setState(() => _selectedIndex = index),
       behavior: HitTestBehavior.opaque,
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        duration: const Duration(milliseconds: 180),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
         decoration: BoxDecoration(
-          color: isSelected ? AppColors.primary.withOpacity(0.12) : Colors.transparent,
-          borderRadius: BorderRadius.circular(14),
+          color: isSelected
+              ? (isDark ? AppColors.primary.withValues(alpha: 0.2) : AppColors.clayBlue)
+              : Colors.transparent,
+          borderRadius: BorderRadius.circular(12),
         ),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Icon(item.icon, color: isSelected ? AppColors.primary : AppColors.textMuted, size: 24),
-          const SizedBox(height: 2),
+          Icon(
+            isSelected ? item.activeIcon : item.icon,
+            color: isSelected ? AppColors.primary : AppColors.textMuted,
+            size: 22,
+          ),
+          const SizedBox(height: 3),
           Text(
             item.label,
             style: TextStyle(
-              fontSize: 10,
-              fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+              fontSize: 10.5,
+              fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
               color: isSelected ? AppColors.primary : AppColors.textMuted,
             ),
           ),
@@ -295,26 +469,28 @@ class _AppShellState extends State<AppShell> {
     );
   }
 
-  Widget _buildMoreButton(BuildContext context, bool isSelected) {
+  Widget _buildMoreButton(BuildContext context, bool isSelected, bool isDark) {
     return GestureDetector(
       onTap: () => _showMoreMenu(context),
       behavior: HitTestBehavior.opaque,
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        duration: const Duration(milliseconds: 180),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
         decoration: BoxDecoration(
-          color: isSelected ? AppColors.primary.withOpacity(0.12) : Colors.transparent,
-          borderRadius: BorderRadius.circular(14),
+          color: isSelected
+              ? (isDark ? AppColors.primary.withValues(alpha: 0.2) : AppColors.clayBlue)
+              : Colors.transparent,
+          borderRadius: BorderRadius.circular(12),
         ),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Icon(Icons.more_horiz_rounded, color: isSelected ? AppColors.primary : AppColors.textMuted, size: 24),
-          const SizedBox(height: 2),
+          Icon(Icons.more_horiz_rounded, color: isSelected ? AppColors.primary : AppColors.textMuted, size: 22),
+          const SizedBox(height: 3),
           Text(
             'More',
             style: TextStyle(
-              fontSize: 10,
+              fontSize: 10.5,
               color: isSelected ? AppColors.primary : AppColors.textMuted,
-              fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+              fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
             ),
           ),
         ]),
@@ -323,37 +499,41 @@ class _AppShellState extends State<AppShell> {
   }
 
   void _showMoreMenu(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,
       builder: (ctx) => Container(
-        decoration: const BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        decoration: BoxDecoration(
+          color: isDark ? const Color(0xFF111827) : AppColors.surface,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
         ),
         padding: const EdgeInsets.all(24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Container(
-              width: 40,
-              height: 4,
-              decoration: BoxDecoration(color: AppColors.border, borderRadius: BorderRadius.circular(2)),
-              margin: const EdgeInsets.only(bottom: 20),
-              alignment: Alignment.center,
+            Center(
+              child: Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(color: AppColors.border, borderRadius: BorderRadius.circular(2)),
+                margin: const EdgeInsets.only(bottom: 18),
+              ),
             ),
-            const Text('More Options', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
-            const SizedBox(height: 16),
+            const Text('More Options', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+            const SizedBox(height: 14),
             ..._navItems.skip(4).toList().asMap().entries.map((e) {
               final index = e.key + 4;
               return ListTile(
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 leading: Container(
                   padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(color: AppColors.clayBlue, borderRadius: BorderRadius.circular(12)),
-                  child: Icon(e.value.icon, color: AppColors.primary, size: 22),
+                  decoration: BoxDecoration(color: AppColors.clayBlue, borderRadius: BorderRadius.circular(10)),
+                  child: Icon(e.value.activeIcon, color: AppColors.primary, size: 20),
                 ),
-                title: Text(e.value.label, style: const TextStyle(fontWeight: FontWeight.w600)),
+                title: Text(e.value.label, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
+                trailing: const Icon(Icons.chevron_right_rounded, color: AppColors.textMuted, size: 20),
                 onTap: () {
                   Navigator.pop(ctx);
                   setState(() => _selectedIndex = index);
@@ -370,6 +550,7 @@ class _AppShellState extends State<AppShell> {
 
 class _NavItem {
   final IconData icon;
+  final IconData activeIcon;
   final String label;
-  const _NavItem({required this.icon, required this.label});
+  const _NavItem({required this.icon, required this.activeIcon, required this.label});
 }

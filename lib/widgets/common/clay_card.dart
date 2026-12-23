@@ -16,45 +16,49 @@ class ClayCard extends StatelessWidget {
     super.key,
     required this.child,
     this.color,
-    this.borderRadius = 20,
+    this.borderRadius = 16,
     this.padding,
     this.onTap,
-    this.elevation = 6,
+    this.elevation = 3,
     this.shadowColor,
     this.border,
   });
 
   @override
   Widget build(BuildContext context) {
-    final bg = color ?? AppColors.surface;
-    final shadow = shadowColor ?? AppColors.primary.withOpacity(0.10);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final bg = color ?? (isDark ? const Color(0xFF111827) : AppColors.surface);
+    final defaultBorder = Border.all(
+      color: isDark ? const Color(0xFF1F2937) : AppColors.border,
+      width: 1,
+    );
+    final shadow = shadowColor ??
+        (isDark ? Colors.black.withValues(alpha: 0.35) : Colors.black.withValues(alpha: 0.04));
 
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: padding,
-        decoration: BoxDecoration(
-          color: bg,
+    return Container(
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(borderRadius),
+        border: border ?? defaultBorder,
+        boxShadow: [
+          BoxShadow(
+            color: shadow,
+            blurRadius: elevation * 4,
+            offset: Offset(0, elevation),
+            spreadRadius: 0,
+          ),
+        ],
+      ),
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(borderRadius),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
           borderRadius: BorderRadius.circular(borderRadius),
-          border: border ?? Border.all(color: Colors.white, width: 1.5),
-          boxShadow: [
-            BoxShadow(
-              color: shadow,
-              blurRadius: elevation * 2.5,
-              offset: Offset(0, elevation * 0.6),
-              spreadRadius: 0,
-            ),
-            BoxShadow(
-              color: Colors.white.withOpacity(0.8),
-              blurRadius: elevation,
-              offset: Offset(-elevation * 0.3, -elevation * 0.3),
-              spreadRadius: 0,
-            ),
-          ],
-        ),
-        child: Material(
-          type: MaterialType.transparency,
-          child: child,
+          hoverColor: AppColors.primary.withValues(alpha: 0.03),
+          splashColor: AppColors.primary.withValues(alpha: 0.06),
+          child: padding != null ? Padding(padding: padding!, child: child) : child,
         ),
       ),
     );
@@ -72,30 +76,35 @@ class GlassCard extends StatelessWidget {
     super.key,
     required this.child,
     this.padding,
-    this.borderRadius = 20,
+    this.borderRadius = 16,
     this.tint,
     this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: padding,
-        decoration: BoxDecoration(
-          color: (tint ?? Colors.white).withOpacity(0.75),
+    return Container(
+      decoration: BoxDecoration(
+        color: (tint ?? Colors.white).withValues(alpha: 0.9),
+        borderRadius: BorderRadius.circular(borderRadius),
+        border: Border.all(color: AppColors.border, width: 1),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.05),
+            blurRadius: 14,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(borderRadius),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
           borderRadius: BorderRadius.circular(borderRadius),
-          border: Border.all(color: Colors.white.withOpacity(0.5), width: 1.5),
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.primary.withOpacity(0.08),
-              blurRadius: 20,
-              offset: const Offset(0, 8),
-            ),
-          ],
+          child: padding != null ? Padding(padding: padding!, child: child) : child,
         ),
-        child: child,
       ),
     );
   }

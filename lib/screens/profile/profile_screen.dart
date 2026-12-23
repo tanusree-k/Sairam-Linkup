@@ -173,8 +173,8 @@ class ProfileScreen extends StatelessWidget {
                       _buildPrivilegeRow('Save career opportunities and track demo job applications'),
                     ] else if (user.role == UserRole.staff) ...[
                       _buildPrivilegeRow('Full view of academic updates and student/faculty directories'),
-                      _buildPrivilegeRow('✍️ Compose and post college-wide and department announcements'),
-                      _buildPrivilegeRow('🗓️ Create and schedule campus events with venue details'),
+                      _buildPrivilegeRow('Compose and post college-wide and department announcements'),
+                      _buildPrivilegeRow('Create and schedule campus events with venue details'),
                       _buildPrivilegeRow('Access department information and laboratory resources'),
                     ] else ...[
                       _buildPrivilegeRow('Oversee college-wide governance, circulars, and departmental metrics'),
@@ -190,8 +190,7 @@ class ProfileScreen extends StatelessWidget {
 
             // Logout & Switch User Card
             ClayCard(
-              color: AppColors.error.withOpacity(0.04),
-              border: Border.all(color: AppColors.error.withOpacity(0.2)),
+              border: Border.all(color: AppColors.error.withValues(alpha: 0.25)),
               child: Padding(
                 padding: const EdgeInsets.all(16),
                 child: Column(
@@ -202,7 +201,7 @@ class ProfileScreen extends StatelessWidget {
                         Icon(Icons.switch_account_rounded, color: AppColors.error, size: 20),
                         SizedBox(width: 8),
                         Text(
-                          'Switch User Persona',
+                          'Account Session',
                           style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w700,
@@ -213,26 +212,25 @@ class ProfileScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 6),
                     const Text(
-                      'Log out to return to the persona selection screen and choose another demo user.',
+                      'Sign out to switch between Student, Staff, and Management accounts.',
                       style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
                     ),
                     const SizedBox(height: 14),
                     SizedBox(
                       width: double.infinity,
                       height: 44,
-                      child: ElevatedButton.icon(
+                      child: OutlinedButton.icon(
                         onPressed: () {
                           demoProvider.logout();
                         },
-                        icon: const Icon(Icons.logout_rounded, size: 18),
+                        icon: const Icon(Icons.logout_rounded, size: 18, color: AppColors.error),
                         label: const Text(
-                          'Log Out & Choose Persona',
-                          style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+                          'Sign Out',
+                          style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14, color: AppColors.error),
                         ),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.error,
-                          foregroundColor: Colors.white,
-                          elevation: 0,
+                        style: OutlinedButton.styleFrom(
+                          side: BorderSide(color: AppColors.error.withValues(alpha: 0.35)),
+                          backgroundColor: AppColors.error.withValues(alpha: 0.05),
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                         ),
                       ),

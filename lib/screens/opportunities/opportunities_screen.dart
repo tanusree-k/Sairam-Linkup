@@ -73,32 +73,22 @@ class _OpportunitiesScreenState extends State<OpportunitiesScreen> {
             child: Column(
               children: [
                 // Search Input
-                Container(
-                  height: 44,
-                  decoration: BoxDecoration(
-                    color: AppColors.background,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: AppColors.border),
-                  ),
-                  child: TextField(
-                    controller: _searchCtrl,
-                    onChanged: (val) => oppProvider.setSearch(val),
-                    decoration: InputDecoration(
-                      hintText: 'Search companies, roles, skills...',
-                      hintStyle: const TextStyle(fontSize: 13, color: AppColors.textMuted),
-                      prefixIcon: const Icon(Icons.search_rounded, color: AppColors.textMuted, size: 20),
-                      suffixIcon: _searchCtrl.text.isNotEmpty
-                          ? IconButton(
-                              icon: const Icon(Icons.clear, size: 18),
-                              onPressed: () {
-                                _searchCtrl.clear();
-                                oppProvider.setSearch('');
-                              },
-                            )
-                          : null,
-                      border: InputBorder.none,
-                      contentPadding: const EdgeInsets.symmetric(vertical: 10),
-                    ),
+                TextField(
+                  controller: _searchCtrl,
+                  onChanged: (val) => oppProvider.setSearch(val),
+                  decoration: InputDecoration(
+                    hintText: 'Search companies, roles, skills...',
+                    prefixIcon: const Icon(Icons.search_rounded, color: AppColors.textMuted, size: 20),
+                    isDense: true,
+                    suffixIcon: _searchCtrl.text.isNotEmpty
+                        ? IconButton(
+                            icon: const Icon(Icons.clear, size: 18),
+                            onPressed: () {
+                              _searchCtrl.clear();
+                              oppProvider.setSearch('');
+                            },
+                          )
+                        : null,
                   ),
                 ),
                 const SizedBox(height: 10),

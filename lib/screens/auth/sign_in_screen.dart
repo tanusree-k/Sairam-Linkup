@@ -31,7 +31,7 @@ class _SignInScreenState extends State<SignInScreen> {
   final _signupEmailController = TextEditingController();
   final _signupPasswordController = TextEditingController();
   final _signupConfirmPasswordController = TextEditingController();
-  final _signupExtraController = TextEditingController(); // Register No / Designation
+  final _signupExtraController = TextEditingController();
   Department _signupDept = Department.cce;
   String _signupYear = '3';
   bool _obscureSignupPassword = true;
@@ -85,7 +85,7 @@ class _SignInScreenState extends State<SignInScreen> {
 
     if (email.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please enter your institutional email or ID')),
+        const SnackBar(content: Text('Please enter your institutional email or name')),
       );
       return;
     }
@@ -99,7 +99,7 @@ class _SignInScreenState extends State<SignInScreen> {
     if (success) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Signed in as ${_selectedRole.name.toUpperCase()}'),
+          content: Text('Signed in as ${_selectedRole.name[0].toUpperCase()}${_selectedRole.name.substring(1)}'),
           backgroundColor: AppColors.primary,
         ),
       );
@@ -144,154 +144,325 @@ class _SignInScreenState extends State<SignInScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final width = MediaQuery.of(context).size.width;
+    final isWide = width >= 920;
+
     return Scaffold(
       backgroundColor: AppColors.background,
-      body: Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 40),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 620),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                // Top Logo & Monogram
-                Container(
-                  width: 68,
-                  height: 68,
-                  decoration: BoxDecoration(
-                    color: AppColors.primary,
-                    borderRadius: BorderRadius.circular(20),
-                    boxShadow: [
-                      BoxShadow(
-                        color: AppColors.primary.withOpacity(0.3),
-                        blurRadius: 18,
-                        offset: const Offset(0, 6),
-                      ),
-                    ],
-                  ),
-                  child: const Center(
-                    child: Text(
-                      'S',
-                      style: TextStyle(
-                        fontSize: 40,
-                        fontWeight: FontWeight.w900,
-                        color: Colors.white,
-                        letterSpacing: -1,
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                const Text(
-                  'Sairam LinkUp',
-                  style: TextStyle(
-                    fontSize: 28,
-                    fontWeight: FontWeight.w900,
-                    color: AppColors.textPrimary,
-                    letterSpacing: -0.5,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                const Text(
-                  'Sri Sairam Institute of Technology · Community Portal',
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: AppColors.textSecondary,
-                    fontWeight: FontWeight.w500,
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 24),
+      body: isWide ? _buildWideLayout(context) : _buildCompactLayout(context),
+    );
+  }
 
-                // Main Form Container
-                ClayCard(
-                  child: Padding(
-                    padding: const EdgeInsets.all(26),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
+  Widget _buildWideLayout(BuildContext context) {
+    return Row(
+      children: [
+        // Left Campus Showcase Panel
+        Expanded(
+          flex: 5,
+          child: Container(
+            height: double.infinity,
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                colors: [AppColors.primaryDark, AppColors.primary],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+            ),
+            child: SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 48, vertical: 40),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
                       children: [
-                        // Tab Selector (Sign In vs Sign Up)
                         Container(
-                          padding: const EdgeInsets.all(4),
+                          width: 42,
+                          height: 42,
                           decoration: BoxDecoration(
-                            color: AppColors.surfaceVariant,
-                            borderRadius: BorderRadius.circular(14),
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(12),
                           ),
-                          child: Row(
-                            children: [
-                              Expanded(
-                                child: _buildAuthTab(
-                                  label: 'Sign In',
-                                  icon: Icons.login_rounded,
-                                  isActive: !_isSignUp,
-                                  onTap: () => setState(() => _isSignUp = false),
-                                ),
+                          child: const Center(
+                            child: Text(
+                              'S',
+                              style: TextStyle(
+                                fontSize: 24,
+                                fontWeight: FontWeight.w900,
+                                color: AppColors.primaryDark,
                               ),
-                              Expanded(
-                                child: _buildAuthTab(
-                                  label: 'Sign Up',
-                                  icon: Icons.person_add_rounded,
-                                  isActive: _isSignUp,
-                                  onTap: () => setState(() => _isSignUp = true),
-                                ),
-                              ),
-                            ],
+                            ),
                           ),
                         ),
-                        const SizedBox(height: 22),
-
-                        // Role Selector Section
+                        const SizedBox(width: 12),
                         const Text(
-                          'Select Your Portal Role',
+                          'Sairam LinkUp',
                           style: TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.textSecondary,
+                            fontSize: 20,
+                            fontWeight: FontWeight.w800,
+                            color: Colors.white,
+                            letterSpacing: -0.3,
                           ),
                         ),
-                        const SizedBox(height: 10),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: _buildRoleChip(
-                                role: UserRole.student,
-                                label: 'Student',
-                                icon: Icons.school_rounded,
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: _buildRoleChip(
-                                role: UserRole.staff,
-                                label: 'Staff',
-                                icon: Icons.badge_rounded,
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: _buildRoleChip(
-                                role: UserRole.management,
-                                label: 'Management',
-                                icon: Icons.account_balance_rounded,
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 22),
-
-                        // Form Section
-                        if (!_isSignUp) _buildSignInForm() else _buildSignUpForm(),
                       ],
                     ),
-                  ),
+                    const Spacer(),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.14),
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
+                      ),
+                      child: const Text(
+                        'Sri Sairam Institute of Technology',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                    const Text(
+                      'Your Unified Campus\nNetwork & Academic Hub',
+                      style: TextStyle(
+                        fontSize: 34,
+                        fontWeight: FontWeight.w800,
+                        color: Colors.white,
+                        height: 1.2,
+                        letterSpacing: -0.6,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      'Stay connected across departments with verified notices, schedules, campus events, and placement opportunities.',
+                      style: TextStyle(
+                        fontSize: 15,
+                        color: Colors.white.withValues(alpha: 0.84),
+                        height: 1.55,
+                      ),
+                    ),
+                    const SizedBox(height: 32),
+                    _buildFeatureItem(Icons.campaign_rounded, 'Real-time academic & department circulars'),
+                    const SizedBox(height: 12),
+                    _buildFeatureItem(Icons.school_rounded, 'CCE & engineering department directories'),
+                    const SizedBox(height: 12),
+                    _buildFeatureItem(Icons.work_rounded, 'Curated internships & placement drives'),
+                    const Spacer(),
+                    Text(
+                      'NAAC A+ · NBA Accredited · Autonomous Institution',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: Colors.white.withValues(alpha: 0.68),
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 24),
-
-                // Quick Demo 1-Click Login Card
-                _buildQuickDemoPersonas(context),
-              ],
+              ),
             ),
           ),
+        ),
+
+        // Right Auth & Quick Access Column
+        Expanded(
+          flex: 6,
+          child: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 36),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 500),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _buildAuthCard(),
+                    const SizedBox(height: 20),
+                    _buildQuickDemoPersonas(context),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildFeatureItem(IconData icon, String text) {
+    return Row(
+      children: [
+        Container(
+          padding: const EdgeInsets.all(7),
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.14),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Icon(icon, size: 16, color: Colors.white),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Text(
+            text,
+            style: TextStyle(
+              fontSize: 14,
+              color: Colors.white.withValues(alpha: 0.92),
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildCompactLayout(BuildContext context) {
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 32),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 520),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Container(
+                width: 56,
+                height: 56,
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    colors: [AppColors.primaryDark, AppColors.primary],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                  borderRadius: BorderRadius.circular(16),
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppColors.primary.withValues(alpha: 0.22),
+                      blurRadius: 16,
+                      offset: const Offset(0, 6),
+                    ),
+                  ],
+                ),
+                child: const Center(
+                  child: Text(
+                    'S',
+                    style: TextStyle(
+                      fontSize: 32,
+                      fontWeight: FontWeight.w900,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 14),
+              const Text(
+                'Sairam LinkUp',
+                style: TextStyle(
+                  fontSize: 25,
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.textPrimary,
+                  letterSpacing: -0.4,
+                ),
+              ),
+              const SizedBox(height: 4),
+              const Text(
+                'Sri Sairam Institute of Technology · Community Portal',
+                style: TextStyle(
+                  fontSize: 13,
+                  color: AppColors.textSecondary,
+                  fontWeight: FontWeight.w500,
+                ),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 24),
+              _buildAuthCard(),
+              const SizedBox(height: 20),
+              _buildQuickDemoPersonas(context),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildAuthCard() {
+    return ClayCard(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // Segmented Auth Switcher
+            Container(
+              padding: const EdgeInsets.all(4),
+              decoration: BoxDecoration(
+                color: AppColors.surfaceVariant,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: AppColors.border),
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: _buildAuthTab(
+                      label: 'Sign In',
+                      icon: Icons.login_rounded,
+                      isActive: !_isSignUp,
+                      onTap: () => setState(() => _isSignUp = false),
+                    ),
+                  ),
+                  Expanded(
+                    child: _buildAuthTab(
+                      label: 'Sign Up',
+                      icon: Icons.person_add_outlined,
+                      isActive: _isSignUp,
+                      onTap: () => setState(() => _isSignUp = true),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 20),
+
+            // Role Selector
+            const Text(
+              'Select Your Portal Role',
+              style: TextStyle(
+                fontSize: 12.5,
+                fontWeight: FontWeight.w700,
+                color: AppColors.textSecondary,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                Expanded(
+                  child: _buildRoleChip(
+                    role: UserRole.student,
+                    label: 'Student',
+                    icon: Icons.school_outlined,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: _buildRoleChip(
+                    role: UserRole.staff,
+                    label: 'Staff',
+                    icon: Icons.badge_outlined,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: _buildRoleChip(
+                    role: UserRole.management,
+                    label: 'Management',
+                    icon: Icons.account_balance_outlined,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 20),
+
+            if (!_isSignUp) _buildSignInForm() else _buildSignUpForm(),
+          ],
         ),
       ),
     );
@@ -306,16 +477,16 @@ class _SignInScreenState extends State<SignInScreen> {
     return GestureDetector(
       onTap: onTap,
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
-        padding: const EdgeInsets.symmetric(vertical: 10),
+        duration: const Duration(milliseconds: 160),
+        padding: const EdgeInsets.symmetric(vertical: 9),
         decoration: BoxDecoration(
-          color: isActive ? Colors.white : Colors.transparent,
-          borderRadius: BorderRadius.circular(10),
+          color: isActive ? AppColors.surface : Colors.transparent,
+          borderRadius: BorderRadius.circular(9),
           boxShadow: isActive
               ? [
                   BoxShadow(
-                    color: Colors.black.withOpacity(0.06),
-                    blurRadius: 8,
+                    color: Colors.black.withValues(alpha: 0.05),
+                    blurRadius: 6,
                     offset: const Offset(0, 2),
                   )
                 ]
@@ -326,16 +497,16 @@ class _SignInScreenState extends State<SignInScreen> {
           children: [
             Icon(
               icon,
-              size: 17,
+              size: 16,
               color: isActive ? AppColors.primary : AppColors.textSecondary,
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: 7),
             Text(
               label,
               style: TextStyle(
-                fontSize: 14,
+                fontSize: 13.5,
                 fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
-                color: isActive ? AppColors.primary : AppColors.textSecondary,
+                color: isActive ? AppColors.textPrimary : AppColors.textSecondary,
               ),
             ),
           ],
@@ -352,16 +523,16 @@ class _SignInScreenState extends State<SignInScreen> {
     final isSelected = _selectedRole == role;
     return InkWell(
       onTap: () => _onRoleChanged(role),
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(10),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 150),
         padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
         decoration: BoxDecoration(
-          color: isSelected ? AppColors.primary : AppColors.surfaceVariant,
-          borderRadius: BorderRadius.circular(12),
+          color: isSelected ? AppColors.clayBlue : AppColors.surface,
+          borderRadius: BorderRadius.circular(10),
           border: Border.all(
             color: isSelected ? AppColors.primary : AppColors.border,
-            width: 1.2,
+            width: isSelected ? 1.5 : 1,
           ),
         ),
         child: Column(
@@ -369,7 +540,7 @@ class _SignInScreenState extends State<SignInScreen> {
             Icon(
               icon,
               size: 18,
-              color: isSelected ? Colors.white : AppColors.textSecondary,
+              color: isSelected ? AppColors.primary : AppColors.textSecondary,
             ),
             const SizedBox(height: 4),
             Text(
@@ -377,7 +548,7 @@ class _SignInScreenState extends State<SignInScreen> {
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                color: isSelected ? Colors.white : AppColors.textPrimary,
+                color: isSelected ? AppColors.primary : AppColors.textPrimary,
               ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -392,16 +563,15 @@ class _SignInScreenState extends State<SignInScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // Email / ID Field
         Text(
-          '${_selectedRole.name[0].toUpperCase()}${_selectedRole.name.substring(1)} Institutional Email / ID',
+          '${_selectedRole.name[0].toUpperCase()}${_selectedRole.name.substring(1)} Institutional Email / Name',
           style: const TextStyle(
-            fontSize: 13,
+            fontSize: 12.5,
             fontWeight: FontWeight.w600,
             color: AppColors.textPrimary,
           ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 6),
         TextField(
           controller: _loginEmailController,
           keyboardType: TextInputType.emailAddress,
@@ -411,48 +581,46 @@ class _SignInScreenState extends State<SignInScreen> {
                 : _selectedRole == UserRole.staff
                     ? 'e.g. pachhaiammal.priya@sairam.edu.in'
                     : 'e.g. management@sairam.edu.in',
-            prefixIcon: const Icon(Icons.alternate_email_rounded, size: 20, color: AppColors.primary),
+            prefixIcon: const Icon(Icons.alternate_email_rounded, size: 19, color: AppColors.textMuted),
           ),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 14),
 
-        // Password Field
         const Text(
           'Password',
           style: TextStyle(
-            fontSize: 13,
+            fontSize: 12.5,
             fontWeight: FontWeight.w600,
             color: AppColors.textPrimary,
           ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 6),
         TextField(
           controller: _loginPasswordController,
           obscureText: _obscureLoginPassword,
           decoration: InputDecoration(
             hintText: 'Enter your password',
-            prefixIcon: const Icon(Icons.lock_outline_rounded, size: 20, color: AppColors.primary),
+            prefixIcon: const Icon(Icons.lock_outline_rounded, size: 19, color: AppColors.textMuted),
             suffixIcon: IconButton(
               icon: Icon(
                 _obscureLoginPassword ? Icons.visibility_off_outlined : Icons.visibility_outlined,
-                size: 20,
+                size: 19,
                 color: AppColors.textMuted,
               ),
               onPressed: () => setState(() => _obscureLoginPassword = !_obscureLoginPassword),
             ),
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 10),
 
-        // Remember Me & Forgot Password
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Row(
               children: [
                 SizedBox(
-                  height: 24,
-                  width: 24,
+                  height: 22,
+                  width: 22,
                   child: Checkbox(
                     value: _rememberMe,
                     activeColor: AppColors.primary,
@@ -463,7 +631,7 @@ class _SignInScreenState extends State<SignInScreen> {
                 const SizedBox(width: 8),
                 const Text(
                   'Remember me',
-                  style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                  style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
                 ),
               ],
             ),
@@ -477,7 +645,7 @@ class _SignInScreenState extends State<SignInScreen> {
               child: const Text(
                 'Forgot password?',
                 style: TextStyle(
-                  fontSize: 12,
+                  fontSize: 12.5,
                   fontWeight: FontWeight.w600,
                   color: AppColors.primary,
                 ),
@@ -485,25 +653,18 @@ class _SignInScreenState extends State<SignInScreen> {
             ),
           ],
         ),
-        const SizedBox(height: 18),
+        const SizedBox(height: 16),
 
-        // Sign In Button
         SizedBox(
-          height: 48,
+          height: 46,
           child: ElevatedButton(
             onPressed: _handleSignIn,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.primary,
-              foregroundColor: Colors.white,
-              elevation: 0,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-            ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Text(
                   'Sign In as ${_selectedRole.name[0].toUpperCase()}${_selectedRole.name.substring(1)}',
-                  style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+                  style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700),
                 ),
                 const SizedBox(width: 8),
                 const Icon(Icons.arrow_forward_rounded, size: 18),
@@ -511,9 +672,8 @@ class _SignInScreenState extends State<SignInScreen> {
             ),
           ),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 14),
 
-        // Switch to sign up link
         Center(
           child: GestureDetector(
             onTap: () => setState(() => _isSignUp = true),
@@ -523,7 +683,7 @@ class _SignInScreenState extends State<SignInScreen> {
                 children: [
                   TextSpan(text: "Don't have an account? "),
                   TextSpan(
-                    text: 'Sign Up',
+                    text: 'Create an account',
                     style: TextStyle(
                       color: AppColors.primary,
                       fontWeight: FontWeight.w700,
@@ -544,10 +704,9 @@ class _SignInScreenState extends State<SignInScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Full Name
           const Text(
             'Full Name',
-            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
+            style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
           ),
           const SizedBox(height: 6),
           TextFormField(
@@ -555,15 +714,14 @@ class _SignInScreenState extends State<SignInScreen> {
             validator: (v) => (v == null || v.trim().isEmpty) ? 'Please enter your name' : null,
             decoration: const InputDecoration(
               hintText: 'e.g. Tanusree K / Dr. Pachhaiammal Priya',
-              prefixIcon: Icon(Icons.person_outline_rounded, size: 20, color: AppColors.primary),
+              prefixIcon: Icon(Icons.person_outline_rounded, size: 19, color: AppColors.textMuted),
             ),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 12),
 
-          // Institutional Email
           const Text(
             'Institutional Email Address',
-            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
+            style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
           ),
           const SizedBox(height: 6),
           TextFormField(
@@ -576,12 +734,11 @@ class _SignInScreenState extends State<SignInScreen> {
             },
             decoration: const InputDecoration(
               hintText: 'e.g. yourname@sairam.edu.in',
-              prefixIcon: Icon(Icons.email_outlined, size: 20, color: AppColors.primary),
+              prefixIcon: Icon(Icons.email_outlined, size: 19, color: AppColors.textMuted),
             ),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 12),
 
-          // Department & Role-Specific Row
           Row(
             children: [
               Expanded(
@@ -590,14 +747,14 @@ class _SignInScreenState extends State<SignInScreen> {
                   children: [
                     const Text(
                       'Department',
-                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
+                      style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
                     ),
                     const SizedBox(height: 6),
                     DropdownButtonFormField<Department>(
                       value: _signupDept,
                       decoration: const InputDecoration(
                         contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-                        prefixIcon: Icon(Icons.school_outlined, size: 20, color: AppColors.primary),
+                        prefixIcon: Icon(Icons.school_outlined, size: 19, color: AppColors.textMuted),
                       ),
                       items: Department.values.map((d) {
                         return DropdownMenuItem(
@@ -620,14 +777,14 @@ class _SignInScreenState extends State<SignInScreen> {
                     children: [
                       const Text(
                         'Year of Study',
-                        style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
+                        style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
                       ),
                       const SizedBox(height: 6),
                       DropdownButtonFormField<String>(
                         value: _signupYear,
                         decoration: const InputDecoration(
                           contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-                          prefixIcon: Icon(Icons.calendar_today_rounded, size: 18, color: AppColors.primary),
+                          prefixIcon: Icon(Icons.calendar_today_rounded, size: 17, color: AppColors.textMuted),
                         ),
                         items: ['1', '2', '3', '4'].map((y) {
                           return DropdownMenuItem(
@@ -649,14 +806,14 @@ class _SignInScreenState extends State<SignInScreen> {
                     children: [
                       Text(
                         _selectedRole == UserRole.staff ? 'Designation' : 'Office / Title',
-                        style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
+                        style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
                       ),
                       const SizedBox(height: 6),
                       TextFormField(
                         controller: _signupExtraController,
                         decoration: InputDecoration(
-                          hintText: _selectedRole == UserRole.staff ? 'e.g. Associate Prof.' : 'e.g. Dean / Director',
-                          prefixIcon: const Icon(Icons.work_outline_rounded, size: 18, color: AppColors.primary),
+                          hintText: _selectedRole == UserRole.staff ? 'e.g. Assistant Prof.' : 'e.g. Dean / Director',
+                          prefixIcon: const Icon(Icons.work_outline_rounded, size: 17, color: AppColors.textMuted),
                           contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
                         ),
                       ),
@@ -665,9 +822,8 @@ class _SignInScreenState extends State<SignInScreen> {
                 ),
             ],
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 12),
 
-          // Password & Confirm Password
           Row(
             children: [
               Expanded(
@@ -676,7 +832,7 @@ class _SignInScreenState extends State<SignInScreen> {
                   children: [
                     const Text(
                       'Password',
-                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
+                      style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
                     ),
                     const SizedBox(height: 6),
                     TextFormField(
@@ -685,11 +841,11 @@ class _SignInScreenState extends State<SignInScreen> {
                       validator: (v) => (v == null || v.length < 6) ? 'Min 6 chars' : null,
                       decoration: InputDecoration(
                         hintText: 'Password',
-                        prefixIcon: const Icon(Icons.lock_outline_rounded, size: 18, color: AppColors.primary),
+                        prefixIcon: const Icon(Icons.lock_outline_rounded, size: 17, color: AppColors.textMuted),
                         suffixIcon: IconButton(
                           icon: Icon(
                             _obscureSignupPassword ? Icons.visibility_off_outlined : Icons.visibility_outlined,
-                            size: 18,
+                            size: 17,
                             color: AppColors.textMuted,
                           ),
                           onPressed: () => setState(() => _obscureSignupPassword = !_obscureSignupPassword),
@@ -706,8 +862,8 @@ class _SignInScreenState extends State<SignInScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const Text(
-                      'Confirm Password',
-                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
+                      'Confirm',
+                      style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
                     ),
                     const SizedBox(height: 6),
                     TextFormField(
@@ -715,12 +871,12 @@ class _SignInScreenState extends State<SignInScreen> {
                       obscureText: _obscureConfirmPassword,
                       validator: (v) => (v == null || v.isEmpty) ? 'Confirm password' : null,
                       decoration: InputDecoration(
-                        hintText: 'Repeat password',
-                        prefixIcon: const Icon(Icons.lock_outline_rounded, size: 18, color: AppColors.primary),
+                        hintText: 'Repeat',
+                        prefixIcon: const Icon(Icons.lock_outline_rounded, size: 17, color: AppColors.textMuted),
                         suffixIcon: IconButton(
                           icon: Icon(
                             _obscureConfirmPassword ? Icons.visibility_off_outlined : Icons.visibility_outlined,
-                            size: 18,
+                            size: 17,
                             color: AppColors.textMuted,
                           ),
                           onPressed: () => setState(() => _obscureConfirmPassword = !_obscureConfirmPassword),
@@ -733,25 +889,18 @@ class _SignInScreenState extends State<SignInScreen> {
               ),
             ],
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 18),
 
-          // Sign Up Button
           SizedBox(
-            height: 48,
+            height: 46,
             child: ElevatedButton(
               onPressed: _handleSignUp,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                foregroundColor: Colors.white,
-                elevation: 0,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-              ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
                     'Create ${_selectedRole.name[0].toUpperCase()}${_selectedRole.name.substring(1)} Account',
-                    style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+                    style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700),
                   ),
                   const SizedBox(width: 8),
                   const Icon(Icons.check_circle_outline_rounded, size: 18),
@@ -759,9 +908,8 @@ class _SignInScreenState extends State<SignInScreen> {
               ),
             ),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 12),
 
-          // Switch to sign in link
           Center(
             child: GestureDetector(
               onTap: () => setState(() => _isSignUp = false),
@@ -790,51 +938,45 @@ class _SignInScreenState extends State<SignInScreen> {
   Widget _buildQuickDemoPersonas(BuildContext context) {
     return ClayCard(
       child: Padding(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.all(18),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Row(
               children: [
-                Icon(Icons.bolt_rounded, color: AppColors.primary, size: 20),
-                SizedBox(width: 8),
+                Icon(Icons.bolt_rounded, color: AppColors.primary, size: 18),
+                SizedBox(width: 6),
                 Text(
-                  'Quick Demo Access · 1-Click Login',
+                  'Quick Access · 1-Click Demo Login',
                   style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w800,
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w700,
                     color: AppColors.textPrimary,
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 6),
-            const Text(
-              'Select any verified test persona to instantly explore their specialized portal dashboard:',
-              style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
-            ),
-            const SizedBox(height: 14),
-
-            // Demo persona cards
+            const SizedBox(height: 12),
             ...demoUsers.map((user) {
               return Container(
-                margin: const EdgeInsets.only(bottom: 10),
+                margin: const EdgeInsets.only(bottom: 8),
                 decoration: BoxDecoration(
-                  color: AppColors.surfaceVariant,
+                  color: AppColors.background,
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(color: AppColors.border),
                 ),
                 child: ListTile(
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+                  dense: true,
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
                   leading: AvatarWidget(
                     name: user.name,
                     role: user.role,
-                    radius: 20,
+                    radius: 18,
                   ),
                   title: Text(
                     user.name,
                     style: const TextStyle(
-                      fontSize: 14,
+                      fontSize: 13.5,
                       fontWeight: FontWeight.w700,
                       color: AppColors.textPrimary,
                     ),
@@ -843,21 +985,22 @@ class _SignInScreenState extends State<SignInScreen> {
                     user.role == UserRole.student
                         ? '${user.roleLabel} · Year ${user.year} ${user.department.shortName}'
                         : '${user.roleLabel} · ${user.title ?? user.department.shortName}',
-                    style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                    style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary),
                   ),
-                  trailing: ElevatedButton(
+                  trailing: OutlinedButton(
                     onPressed: () {
                       context.read<DemoProvider>().signIn(user);
                     },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primary,
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: AppColors.primary,
+                      backgroundColor: AppColors.surface,
+                      side: const BorderSide(color: AppColors.border),
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                       minimumSize: Size.zero,
                       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                     ),
-                    child: const Text('Log In', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+                    child: const Text('Continue', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
                   ),
                 ),
               );

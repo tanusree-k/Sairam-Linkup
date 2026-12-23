@@ -84,7 +84,7 @@ class _EventsScreenState extends State<EventsScreen> {
       floatingActionButton: isStaff
           ? FloatingActionButton.extended(
               onPressed: () => showModalBottomSheet(context: context, isScrollControlled: true, backgroundColor: Colors.transparent, builder: (_) => const ComposeEvent()),
-              backgroundColor: AppColors.secondary,
+              backgroundColor: AppColors.primary,
               icon: const Icon(Icons.add_rounded, color: Colors.white),
               label: const Text('Add Event', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
             )

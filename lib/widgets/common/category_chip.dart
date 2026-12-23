@@ -73,6 +73,7 @@ class FilterChipRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -82,28 +83,35 @@ class FilterChipRow extends StatelessWidget {
           final color = colors != null ? colors![i % colors!.length] : AppColors.primary;
           return Padding(
             padding: const EdgeInsets.only(right: 8),
-            child: GestureDetector(
-              onTap: () => onSelected(i),
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 200),
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                decoration: BoxDecoration(
-                  color: isSelected ? color : Colors.white,
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(
-                    color: isSelected ? color : AppColors.border,
-                    width: isSelected ? 0 : 1,
+            child: Material(
+              color: Colors.transparent,
+              child: InkWell(
+                onTap: () => onSelected(i),
+                borderRadius: BorderRadius.circular(20),
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 180),
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  decoration: BoxDecoration(
+                    color: isSelected
+                        ? color
+                        : (isDark ? const Color(0xFF111827) : AppColors.surface),
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(
+                      color: isSelected
+                          ? color
+                          : (isDark ? const Color(0xFF1F2937) : AppColors.border),
+                      width: 1,
+                    ),
                   ),
-                  boxShadow: isSelected
-                      ? [BoxShadow(color: color.withOpacity(0.25), blurRadius: 8, offset: const Offset(0, 3))]
-                      : [BoxShadow(color: AppColors.border.withOpacity(0.5), blurRadius: 4, offset: const Offset(0, 2))],
-                ),
-                child: Text(
-                  labels[i],
-                  style: TextStyle(
-                    color: isSelected ? Colors.white : AppColors.textSecondary,
-                    fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
-                    fontSize: 13,
+                  child: Text(
+                    labels[i],
+                    style: TextStyle(
+                      color: isSelected
+                          ? Colors.white
+                          : (isDark ? const Color(0xFFD1D5DB) : AppColors.textSecondary),
+                      fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+                      fontSize: 13,
+                    ),
                   ),
                 ),
               ),

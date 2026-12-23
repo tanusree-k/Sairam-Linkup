@@ -22,18 +22,11 @@ class EventCard extends StatelessWidget {
     final color = eventCategoryColor(event.category);
     final daysLeft = event.date.difference(DateTime.now()).inDays;
 
-    Color cardBg = AppColors.surface;
-    if (event.category == EventCategory.cultural) cardBg = AppColors.clayPink;
-    if (event.category == EventCategory.technical) cardBg = AppColors.clayBlue;
-    if (event.category == EventCategory.career) cardBg = AppColors.clayGreen;
-
     if (compact) {
       return Container(
-        width: 200,
+        width: 220,
         margin: const EdgeInsets.only(right: 12),
         child: ClayCard(
-          color: cardBg,
-          shadowColor: color.withOpacity(0.15),
           onTap: onTap,
           child: Padding(
             padding: const EdgeInsets.all(14),
@@ -41,19 +34,19 @@ class EventCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 CategoryBadge(label: event.categoryLabel, color: color, small: true),
-                const SizedBox(height: 8),
-                Text(event.title, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.textPrimary), maxLines: 2, overflow: TextOverflow.ellipsis),
-                const SizedBox(height: 8),
+                const SizedBox(height: 10),
+                Text(event.title, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: AppColors.textPrimary, height: 1.3), maxLines: 2, overflow: TextOverflow.ellipsis),
+                const Spacer(),
                 Row(children: [
                   Icon(Icons.calendar_today_rounded, size: 12, color: color),
-                  const SizedBox(width: 4),
-                  Expanded(child: Text(DateFormat('MMM d, yyyy').format(event.date), style: const TextStyle(fontSize: 11, color: AppColors.textSecondary), overflow: TextOverflow.ellipsis)),
+                  const SizedBox(width: 5),
+                  Expanded(child: Text(DateFormat('MMM d, yyyy').format(event.date), style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary, fontWeight: FontWeight.w500), overflow: TextOverflow.ellipsis)),
                 ]),
                 const SizedBox(height: 4),
                 Row(children: [
                   Icon(Icons.location_on_rounded, size: 12, color: color),
-                  const SizedBox(width: 4),
-                  Expanded(child: Text(event.venue, style: const TextStyle(fontSize: 11, color: AppColors.textSecondary), overflow: TextOverflow.ellipsis)),
+                  const SizedBox(width: 5),
+                  Expanded(child: Text(event.venue, style: const TextStyle(fontSize: 11.5, color: AppColors.textMuted), overflow: TextOverflow.ellipsis)),
                 ]),
               ],
             ),
@@ -65,8 +58,6 @@ class EventCard extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       child: ClayCard(
-        color: cardBg,
-        shadowColor: color.withOpacity(0.12),
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.all(16),
@@ -113,23 +104,22 @@ class EventCard extends StatelessWidget {
               ]),
               const SizedBox(height: 6),
               Row(children: [
-                _infoChip(Icons.location_on_rounded, event.venue, color),
-                const Spacer(),
+                Expanded(child: _infoChip(Icons.location_on_rounded, event.venue, color)),
+                const SizedBox(width: 8),
                 GestureDetector(
                   onTap: () => provider.toggleRsvp(event.id),
                   child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 200),
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                    duration: const Duration(milliseconds: 180),
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
                     decoration: BoxDecoration(
-                      color: isRsvpd ? AppColors.secondary : Colors.white,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: isRsvpd ? AppColors.secondary : AppColors.border),
-                      boxShadow: [BoxShadow(color: (isRsvpd ? AppColors.secondary : AppColors.border).withOpacity(0.2), blurRadius: 6, offset: const Offset(0, 2))],
+                      color: isRsvpd ? AppColors.primary : AppColors.surface,
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: isRsvpd ? AppColors.primary : AppColors.border),
                     ),
                     child: Row(mainAxisSize: MainAxisSize.min, children: [
-                      Icon(isRsvpd ? Icons.check_circle_rounded : Icons.event_available_rounded, size: 14, color: isRsvpd ? Colors.white : AppColors.secondary),
-                      const SizedBox(width: 4),
-                      Text(isRsvpd ? 'RSVP\'d' : 'RSVP', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: isRsvpd ? Colors.white : AppColors.secondary)),
+                      Icon(isRsvpd ? Icons.check_circle_rounded : Icons.event_available_rounded, size: 14, color: isRsvpd ? Colors.white : AppColors.primary),
+                      const SizedBox(width: 5),
+                      Text(isRsvpd ? 'RSVP\'d' : 'RSVP', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: isRsvpd ? Colors.white : AppColors.primary)),
                     ]),
                   ),
                 ),

@@ -35,7 +35,15 @@ class AvatarWidget extends StatelessWidget {
 
   Color _colorFor() {
     if (color != null) return color!;
-    return AppColors.primary;
+    switch (role) {
+      case UserRole.staff:
+        return AppColors.staffAccent;
+      case UserRole.management:
+        return AppColors.managementAccent;
+      case UserRole.student:
+      case null:
+        return AppColors.studentAccent;
+    }
   }
 
   @override
@@ -46,16 +54,9 @@ class AvatarWidget extends StatelessWidget {
       width: s,
       height: s,
       decoration: BoxDecoration(
-        color: bg.withOpacity(0.15),
-        borderRadius: BorderRadius.circular(s * 0.3),
-        border: Border.all(color: bg.withOpacity(0.3), width: 1.5),
-        boxShadow: [
-          BoxShadow(
-            color: bg.withOpacity(0.2),
-            blurRadius: 8,
-            offset: const Offset(0, 3),
-          ),
-        ],
+        color: bg.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(s * 0.28),
+        border: Border.all(color: bg.withValues(alpha: 0.24), width: 1.2),
       ),
       alignment: Alignment.center,
       child: Text(
@@ -63,8 +64,8 @@ class AvatarWidget extends StatelessWidget {
         style: TextStyle(
           color: bg,
           fontWeight: FontWeight.w700,
-          fontSize: s * 0.38,
-          letterSpacing: 0.5,
+          fontSize: s * 0.36,
+          letterSpacing: 0.4,
         ),
       ),
     );
@@ -76,13 +77,25 @@ class RoleBadge extends StatelessWidget {
 
   const RoleBadge({super.key, required this.role});
 
-  Color get _color => AppColors.primary;
+  Color get _color {
+    switch (role) {
+      case UserRole.student:
+        return AppColors.studentAccent;
+      case UserRole.staff:
+        return AppColors.staffAccent;
+      case UserRole.management:
+        return AppColors.managementAccent;
+    }
+  }
 
   String get _label {
     switch (role) {
-      case UserRole.student: return 'Student';
-      case UserRole.staff: return 'Staff';
-      case UserRole.management: return 'Management';
+      case UserRole.student:
+        return 'Student';
+      case UserRole.staff:
+        return 'Staff';
+      case UserRole.management:
+        return 'Management';
     }
   }
 
@@ -91,9 +104,9 @@ class RoleBadge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
       decoration: BoxDecoration(
-        color: _color.withOpacity(0.12),
+        color: _color.withValues(alpha: 0.10),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: _color.withOpacity(0.3)),
+        border: Border.all(color: _color.withValues(alpha: 0.22)),
       ),
       child: Text(
         _label,

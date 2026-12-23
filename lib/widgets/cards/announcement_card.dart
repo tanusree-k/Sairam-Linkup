@@ -20,32 +20,33 @@ class AnnouncementCard extends StatelessWidget {
     final provider = context.watch<AnnouncementProvider>();
     final isBookmarked = provider.isBookmarked(announcement.id);
     final color = categoryColor(announcement.category);
-
-    Color cardBg = AppColors.surface;
-    if (announcement.isPinned) cardBg = AppColors.clayBlue;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       child: ClayCard(
-        color: cardBg,
-        shadowColor: color.withOpacity(0.12),
+        border: announcement.isPinned
+            ? Border.all(color: AppColors.primary.withValues(alpha: 0.28), width: 1.2)
+            : null,
         onTap: onTap,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Top bar: pinned indicator + dept badge
+            // Top bar: pinned indicator
             if (announcement.isPinned)
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 7),
                 decoration: BoxDecoration(
-                  color: AppColors.primary.withOpacity(0.08),
-                  borderRadius: const BorderRadius.vertical(top: Radius.circular(19)),
+                  color: isDark ? AppColors.primary.withValues(alpha: 0.14) : AppColors.clayBlue,
+                  border: Border(
+                    bottom: BorderSide(color: AppColors.primary.withValues(alpha: 0.12)),
+                  ),
                 ),
-                child: Row(children: [
-                  const Icon(Icons.push_pin_rounded, size: 14, color: AppColors.primary),
-                  const SizedBox(width: 6),
-                  const Text('Pinned', style: TextStyle(fontSize: 12, color: AppColors.primary, fontWeight: FontWeight.w600)),
+                child: const Row(children: [
+                  Icon(Icons.push_pin_rounded, size: 13, color: AppColors.primary),
+                  SizedBox(width: 6),
+                  Text('Pinned Notice', style: TextStyle(fontSize: 11, color: AppColors.primary, fontWeight: FontWeight.w700)),
                 ]),
               ),
             Padding(
