@@ -5,6 +5,10 @@
   "buildCommand": "bash vercel-build.sh",
   "rewrites": [
     {
+      "source": "/api/(.*)",
+      "destination": "/api/index?path=$1"
+    },
+    {
       "source": "/((?!api/).*)",
       "destination": "/index.html"
     }

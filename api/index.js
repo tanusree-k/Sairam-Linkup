@@ -176,9 +176,16 @@ async function handleApiRequest(req, res) {
     return true;
   }
 
-  const cleanPath = decodeURI((req.url || '').split('?')[0]);
+  const urlObj = new URL(req.url || '/', 'http://localhost');
+  let cleanPath = decodeURI(urlObj.pathname);
   if (!cleanPath.startsWith('/api')) {
     return false;
+  }
+  if (cleanPath === '/api' || cleanPath === '/api/index') {
+    const rewritten = urlObj.searchParams.get('path');
+    if (rewritten) {
+      cleanPath = '/api/' + decodeURI(rewritten).replace(/^\/+/, '');
+    }
   }
 
   const db = loadDb();
