@@ -53,8 +53,12 @@ void main() {
     expect(last.name, 'YUVANKRISHNAN K G');
     expect(last.registrationNumber, '412413421061');
 
-    // No fictional emails generated
-    expect(cceYear4.every((p) => p.email.isEmpty), isTrue);
+    // Verify official institutional email format (<lowercase_student_id>@sairamtap.edu.in)
+    expect(
+      cceYear4.every((p) => p.email == '${p.studentId!.toLowerCase()}@sairamtap.edu.in'),
+      isTrue,
+    );
+    expect(tanusree.email, 'sit23co005@sairamtap.edu.in');
 
     final cceFaculty = mockPeople
         .where((p) => p.department == Department.cce && p.role == UserRole.staff)
@@ -90,9 +94,9 @@ void main() {
       throwsA(isA<PolicyViolationException>()),
     );
 
-    // Pre-registered student logs in with Student ID and must change password
+    // Pre-registered student logs in with institutional email and must change password
     final ok = demo.loginWithCredentials(
-      email: 'SIT23CO005',
+      email: 'sit23co005@sairamtap.edu.in',
       password: 'temp',
       role: UserRole.student,
     );

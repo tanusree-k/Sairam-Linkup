@@ -59,7 +59,7 @@ class _SignInScreenState extends State<SignInScreen> {
   void _fillDefaultLoginForRole(UserRole role) {
     switch (role) {
       case UserRole.student:
-        _loginEmailController.text = 'SIT23CO005';
+        _loginEmailController.text = 'sit23co005@sairamtap.edu.in';
         _loginPasswordController.text = 'sairam123';
         break;
       case UserRole.staff:
@@ -632,7 +632,7 @@ class _SignInScreenState extends State<SignInScreen> {
           keyboardType: TextInputType.emailAddress,
           decoration: InputDecoration(
             hintText: _selectedRole == UserRole.student
-                ? 'e.g. tanusree.k@sairam.edu.in'
+                ? 'e.g. sit23co005@sairamtap.edu.in'
                 : _selectedRole == UserRole.staff
                     ? 'e.g. pachhaiammal.priya@sairam.edu.in'
                     : 'e.g. management@sairam.edu.in',
