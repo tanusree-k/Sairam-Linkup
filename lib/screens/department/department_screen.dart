@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../models/models.dart';
 import '../../providers/app_provider.dart';
 import '../../data/mock_data.dart';
+import '../../services/backend_service.dart';
 import '../../app/theme/app_colors.dart';
 import '../../widgets/common/clay_card.dart';
 import '../../widgets/common/avatar_widget.dart';
@@ -23,8 +24,6 @@ class DepartmentScreen extends StatefulWidget {
 
 class _DepartmentScreenState extends State<DepartmentScreen> with SingleTickerProviderStateMixin {
   late TabController _tabController;
-  late Department _selectedDept;
-  String? _lastUserId;
   String _selectedDay = 'Monday';
   final List<String> _days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
 
@@ -32,9 +31,6 @@ class _DepartmentScreenState extends State<DepartmentScreen> with SingleTickerPr
   void initState() {
     super.initState();
     _tabController = TabController(length: 6, vsync: this);
-    final demo = Provider.of<DemoProvider>(context, listen: false);
-    _selectedDept = demo.activeUser.department;
-    _lastUserId = demo.activeUser.id;
   }
 
   @override
@@ -47,13 +43,71 @@ class _DepartmentScreenState extends State<DepartmentScreen> with SingleTickerPr
   Widget build(BuildContext context) {
     final demo = context.watch<DemoProvider>();
     final activeUser = demo.activeUser;
-    if (_lastUserId != activeUser.id) {
-      _lastUserId = activeUser.id;
-      _selectedDept = activeUser.department;
+    final userDept = activeUser.department;
+    final hasAccess = BackendService.canAccessDepartment(activeUser, userDept);
+
+    if (!hasAccess) {
+      return Scaffold(
+        backgroundColor: AppColors.background,
+        appBar: AppBar(
+          title: const Text('Department Portal'),
+          backgroundColor: AppColors.surface,
+          elevation: 0,
+        ),
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 420),
+              child: ClayCard(
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(14),
+                        decoration: BoxDecoration(
+                          color: AppColors.clayBlue,
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        child: const Icon(
+                          Icons.lock_outline_rounded,
+                          size: 32,
+                          color: AppColors.primaryDark,
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      const Text(
+                        'Department Access Restricted',
+                        style: TextStyle(
+                          fontSize: 17,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      const Text(
+                        'Department details are accessible exclusively to students and staff members registered in that department.',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 13.5,
+                          color: AppColors.textSecondary,
+                          height: 1.45,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
     }
 
     final deptInfo = mockDeptInfo.firstWhere(
-      (d) => d.dept == _selectedDept,
+      (d) => d.dept == userDept,
       orElse: () => mockDeptInfo.first,
     );
 
@@ -68,43 +122,8 @@ class _DepartmentScreenState extends State<DepartmentScreen> with SingleTickerPr
               backgroundColor: AppColors.primary,
               title: const Text(
                 'Department Portal',
-                style: TextStyle(fontWeight: FontWeight.w700, fontSize: 18),
+                style: TextStyle(fontWeight: FontWeight.w700, fontSize: 18, color: Colors.white),
               ),
-              actions: [
-                // Department Switcher dropdown
-                Theme(
-                  data: Theme.of(context).copyWith(
-                    canvasColor: AppColors.surface,
-                  ),
-                  child: DropdownButtonHideUnderline(
-                    child: DropdownButton<Department>(
-                      value: _selectedDept,
-                      dropdownColor: AppColors.surface,
-                      icon: const Icon(Icons.arrow_drop_down, color: Colors.white),
-                      items: Department.values.map((dept) {
-                        return DropdownMenuItem<Department>(
-                          value: dept,
-                          child: Text(
-                            dept.shortName,
-                            style: const TextStyle(
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.textPrimary,
-                            ),
-                          ),
-                        );
-                      }).toList(),
-                      onChanged: (newDept) {
-                        if (newDept != null) {
-                          setState(() {
-                            _selectedDept = newDept;
-                          });
-                        }
-                      },
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 12),
-              ],
               flexibleSpace: FlexibleSpaceBar(
                 background: Container(
                   decoration: const BoxDecoration(
@@ -126,33 +145,19 @@ class _DepartmentScreenState extends State<DepartmentScreen> with SingleTickerPr
                               Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                                 decoration: BoxDecoration(
-                                  color: Colors.white.withOpacity(0.25),
+                                  color: Colors.white.withValues(alpha: 0.22),
                                   borderRadius: BorderRadius.circular(10),
                                 ),
                                 child: Text(
-                                  'Established in ${deptInfo.established}',
+                                  '${userDept.shortName} · Established ${deptInfo.established}',
                                   style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w600),
                                 ),
                               ),
-                              if (activeUser.role == UserRole.management) ...[
-                                const SizedBox(width: 8),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                                  decoration: BoxDecoration(
-                                    color: Colors.white.withOpacity(0.2),
-                                    borderRadius: BorderRadius.circular(10),
-                                  ),
-                                  child: const Text(
-                                    'Institutional Oversight',
-                                    style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
-                                  ),
-                                ),
-                              ],
                             ],
                           ),
                           const SizedBox(height: 6),
                           Text(
-                            _selectedDept.displayName,
+                            userDept.displayName,
                             style: const TextStyle(
                               fontSize: 19,
                               fontWeight: FontWeight.w800,
@@ -176,7 +181,7 @@ class _DepartmentScreenState extends State<DepartmentScreen> with SingleTickerPr
                     controller: _tabController,
                     isScrollable: true,
                     tabAlignment: TabAlignment.start,
-                    labelColor: AppColors.primary,
+                    labelColor: AppColors.primaryDark,
                     unselectedLabelColor: AppColors.textMuted,
                     labelStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
                     unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.w500, fontSize: 13),
@@ -199,12 +204,12 @@ class _DepartmentScreenState extends State<DepartmentScreen> with SingleTickerPr
         body: TabBarView(
           controller: _tabController,
           children: [
-            _buildOverviewTab(deptInfo),
-            _buildStudentsTab(),
-            _buildStaffTab(),
-            _buildTimetableTab(),
-            _buildAnnouncementsTab(),
-            _buildEventsTab(),
+            _buildOverviewTab(deptInfo, userDept),
+            _buildStudentsTab(userDept),
+            _buildStaffTab(userDept),
+            _buildTimetableTab(userDept),
+            _buildAnnouncementsTab(userDept),
+            _buildEventsTab(userDept),
           ],
         ),
       ),
@@ -212,7 +217,7 @@ class _DepartmentScreenState extends State<DepartmentScreen> with SingleTickerPr
   }
 
   // ── Overview Tab ─────────────────────────────────────────────────────────────
-  Widget _buildOverviewTab(DepartmentInfo info) {
+  Widget _buildOverviewTab(DepartmentInfo info, Department dept) {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
@@ -286,7 +291,7 @@ class _DepartmentScreenState extends State<DepartmentScreen> with SingleTickerPr
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            'Department of ${_selectedDept.displayName}',
+                            'Department of ${dept.displayName}',
                             style: const TextStyle(fontSize: 12, color: AppColors.textMuted),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
@@ -458,10 +463,10 @@ class _DepartmentScreenState extends State<DepartmentScreen> with SingleTickerPr
   }
 
   // ── Students Tab ─────────────────────────────────────────────────────────────
-  Widget _buildStudentsTab() {
+  Widget _buildStudentsTab(Department dept) {
     final people = context
         .watch<PeopleProvider>()
-        .forDept(_selectedDept)
+        .forDept(dept)
         .where((p) => p.role == UserRole.student)
         .toList()
       ..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
@@ -469,7 +474,7 @@ class _DepartmentScreenState extends State<DepartmentScreen> with SingleTickerPr
     if (people.isEmpty) {
       return Center(
         child: Text(
-          'No students found for ${_selectedDept.shortName}',
+          'No students found for ${dept.shortName}',
           style: const TextStyle(color: AppColors.textMuted),
         ),
       );
@@ -492,17 +497,17 @@ class _DepartmentScreenState extends State<DepartmentScreen> with SingleTickerPr
   }
 
   // ── Staff Tab ────────────────────────────────────────────────────────────────
-  Widget _buildStaffTab() {
+  Widget _buildStaffTab(Department dept) {
     final staff = context
         .watch<PeopleProvider>()
-        .forDept(_selectedDept)
+        .forDept(dept)
         .where((p) => p.role == UserRole.staff)
         .toList();
 
     if (staff.isEmpty) {
       return Center(
         child: Text(
-          'No faculty found for ${_selectedDept.shortName}',
+          'No faculty found for ${dept.shortName}',
           style: const TextStyle(color: AppColors.textMuted),
         ),
       );
@@ -525,9 +530,9 @@ class _DepartmentScreenState extends State<DepartmentScreen> with SingleTickerPr
   }
 
   // ── Timetable Tab ────────────────────────────────────────────────────────────
-  Widget _buildTimetableTab() {
+  Widget _buildTimetableTab(Department dept) {
     final entries = mockTimetable
-        .where((t) => t.department == _selectedDept && t.day == _selectedDay)
+        .where((t) => t.department == dept && t.day == _selectedDay)
         .toList();
 
     return Column(
@@ -671,14 +676,14 @@ class _DepartmentScreenState extends State<DepartmentScreen> with SingleTickerPr
   }
 
   // ── Announcements Tab ────────────────────────────────────────────────────────
-  Widget _buildAnnouncementsTab() {
+  Widget _buildAnnouncementsTab(Department dept) {
     final annProvider = context.watch<AnnouncementProvider>();
-    final items = annProvider.forDept(_selectedDept);
+    final items = annProvider.forDept(dept);
 
     if (items.isEmpty) {
       return Center(
         child: Text(
-          'No announcements for ${_selectedDept.shortName}',
+          'No announcements for ${dept.shortName}',
           style: const TextStyle(color: AppColors.textMuted),
         ),
       );
@@ -701,14 +706,14 @@ class _DepartmentScreenState extends State<DepartmentScreen> with SingleTickerPr
   }
 
   // ── Events Tab ───────────────────────────────────────────────────────────────
-  Widget _buildEventsTab() {
+  Widget _buildEventsTab(Department dept) {
     final eventProvider = context.watch<EventProvider>();
-    final items = eventProvider.forDept(_selectedDept);
+    final items = eventProvider.forDept(dept);
 
     if (items.isEmpty) {
       return Center(
         child: Text(
-          'No events for ${_selectedDept.shortName}',
+          'No events for ${dept.shortName}',
           style: const TextStyle(color: AppColors.textMuted),
         ),
       );

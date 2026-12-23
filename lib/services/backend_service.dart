@@ -37,6 +37,22 @@ class BackendService {
     }
   }
 
+  /// Department access rule: Only students and staff members belonging to a
+  /// department can access that department's details.
+  static bool canAccessDepartment(UserModel user, Department targetDepartment) {
+    final isStudentOrStaff = user.role == UserRole.student || user.role == UserRole.staff;
+    return isStudentOrStaff && user.department == targetDepartment;
+  }
+
+  static void assertCanAccessDepartment(UserModel user, Department targetDepartment) {
+    if (!canAccessDepartment(user, targetDepartment)) {
+      throw PolicyViolationException(
+        'Access denied: Only ${targetDepartment.shortName} students and staff members can view this department\'s details.',
+        code: 'DEPARTMENT_ACCESS_RESTRICTED',
+      );
+    }
+  }
+
   /// Rule 3: File storage validation & owner-only write permissions.
   static void validateDocumentUpload({
     required String requesterId,

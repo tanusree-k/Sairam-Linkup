@@ -398,6 +398,38 @@ async function handleApiRequest(req, res) {
     }
   }
 
+  // Department Details API — Restricted exclusively to Students & Staff of that department
+  const deptMatch = cleanPath.match(/^\/api\/departments\/([^/]+)$/);
+  if (deptMatch && req.method === 'GET') {
+    const requestedDept = deptMatch[1].toLowerCase();
+    if (!requesterId) {
+      sendJson(res, 401, { error: 'Authentication required to access department details.' });
+      return true;
+    }
+    const requester = db.users.find((u) => u.id === requesterId);
+    if (!requester) {
+      sendJson(res, 404, { error: 'User not found.' });
+      return true;
+    }
+    const isStudentOrStaff = requester.role === 'student' || requester.role === 'staff';
+    if (!isStudentOrStaff || String(requester.department).toLowerCase() !== requestedDept) {
+      sendJson(res, 403, {
+        error: `Access denied: Only students and staff members of ${requestedDept.toUpperCase()} can access these department details.`,
+        code: 'DEPARTMENT_ACCESS_RESTRICTED',
+      });
+      return true;
+    }
+    const deptUsers = db.users
+      .filter((u) => String(u.department).toLowerCase() === requestedDept)
+      .map((u) => sanitizeUserForViewer(u, requesterId));
+    sendJson(res, 200, {
+      department: requestedDept,
+      students: deptUsers.filter((u) => u.role === 'student'),
+      staff: deptUsers.filter((u) => u.role === 'staff'),
+    });
+    return true;
+  }
+
   // Messaging API — Strict Student <-> Staff enforcement
   if (cleanPath === '/api/messages') {
     if (req.method === 'GET') {

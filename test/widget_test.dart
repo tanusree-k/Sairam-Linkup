@@ -1,10 +1,12 @@
 // test/widget_test.dart
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:sairam_linkup/data/mock_data.dart';
 import 'package:sairam_linkup/main.dart';
 import 'package:sairam_linkup/models/models.dart';
 import 'package:sairam_linkup/providers/app_provider.dart';
+import 'package:sairam_linkup/screens/department/department_screen.dart';
 import 'package:sairam_linkup/services/backend_service.dart';
 
 void main() {
@@ -192,5 +194,54 @@ void main() {
     final conv = chat.conversation(student1.id, staff.id);
     expect(conv.any((m) => m.text.contains('quick question')), isTrue);
     expect(conv.any((m) => m.text.contains('Sure Tanusree')), isTrue);
+  });
+
+  testWidgets('Department Portal has no switcher dropdown and restricts access to own department students & staff', (WidgetTester tester) async {
+    final cceStudent = mockPeople.firstWhere((p) => p.id == 'p19').toUserModel();
+    final cceStaff = mockPeople.firstWhere((p) => p.id == 'f1').toUserModel();
+    const cseStudent = UserModel(
+      id: 'u_cse',
+      name: 'CSE Student',
+      role: UserRole.student,
+      department: Department.cse,
+      email: 'cse@sairam.edu.in',
+    );
+    const mgmtUser = UserModel(
+      id: 'u_mgmt',
+      name: 'Dean',
+      role: UserRole.management,
+      department: Department.cce,
+      email: 'dean@sairam.edu.in',
+    );
+
+    expect(BackendService.canAccessDepartment(cceStudent, Department.cce), isTrue);
+    expect(BackendService.canAccessDepartment(cceStaff, Department.cce), isTrue);
+    expect(BackendService.canAccessDepartment(cseStudent, Department.cce), isFalse);
+    expect(BackendService.canAccessDepartment(mgmtUser, Department.cce), isFalse);
+    expect(
+      () => BackendService.assertCanAccessDepartment(cseStudent, Department.cce),
+      throwsA(isA<PolicyViolationException>()),
+    );
+
+    final people = PeopleProvider();
+    final demo = DemoProvider()
+      ..attachPeopleProvider(people)
+      ..signIn(cceStudent);
+
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider.value(value: people),
+          ChangeNotifierProvider.value(value: demo),
+          ChangeNotifierProvider(create: (_) => AnnouncementProvider()),
+          ChangeNotifierProvider(create: (_) => EventProvider()),
+        ],
+        child: const MaterialApp(home: DepartmentScreen()),
+      ),
+    );
+
+    expect(find.text('Department Portal'), findsOneWidget);
+    expect(find.byType(DropdownButton<Department>), findsNothing);
+    expect(find.text('Computer and Communication Engineering'), findsOneWidget);
   });
 }
