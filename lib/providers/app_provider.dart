@@ -2,20 +2,42 @@
 import 'package:flutter/foundation.dart';
 import '../models/models.dart';
 import '../data/mock_data.dart';
+import '../services/backend_service.dart';
 
-// ── Demo Provider ─────────────────────────────────────────────────────────────
+// ── Demo / Auth & Profile Provider ────────────────────────────────────────────
 class DemoProvider extends ChangeNotifier {
   UserModel? _activeUser;
   bool _isDark = false;
   final List<UserModel> _users = List.from(demoUsers);
+  PeopleProvider? _peopleProvider;
 
   UserModel get activeUser => _activeUser ?? demoUsers[0];
   bool get isSignedIn => _activeUser != null;
   bool get isDark => _isDark;
-  List<UserModel> get users => _users;
+  List<UserModel> get users => List.unmodifiable(_users);
+
+  void attachPeopleProvider(PeopleProvider peopleProvider) {
+    _peopleProvider = peopleProvider;
+  }
+
+  void _syncUserEverywhere(UserModel updated) {
+    final idx = _users.indexWhere((u) => u.id == updated.id);
+    if (idx >= 0) {
+      _users[idx] = updated;
+    } else {
+      _users.add(updated);
+    }
+    if (_activeUser?.id == updated.id) {
+      _activeUser = updated;
+    }
+    _peopleProvider?.upsertFromUserModel(updated);
+    BackendService.syncProfileUpdate(updated);
+  }
 
   void signIn(UserModel user) {
-    _activeUser = user;
+    // Prefer latest persisted version from PeopleProvider if available
+    final latestPerson = _peopleProvider?.findById(user.id);
+    _activeUser = latestPerson != null ? latestPerson.toUserModel() : user;
     notifyListeners();
   }
 
@@ -35,41 +57,44 @@ class DemoProvider extends ChangeNotifier {
     try {
       found = _users.firstWhere(
         (u) =>
-            (u.email.toLowerCase() == cleanEmail || u.name.toLowerCase() == cleanEmail) &&
+            (u.email.toLowerCase() == cleanEmail ||
+                u.name.toLowerCase() == cleanEmail) &&
             u.role == role,
       );
     } catch (_) {
+      final pool = _peopleProvider?.allPeople ?? mockPeople;
       try {
-        final p = mockPeople.firstWhere(
+        final p = pool.firstWhere(
           (p) =>
-              (p.email.toLowerCase() == cleanEmail || p.name.toLowerCase() == cleanEmail) &&
+              (p.email.toLowerCase() == cleanEmail ||
+                  p.name.toLowerCase() == cleanEmail) &&
               p.role == role,
         );
-        found = UserModel(
-          id: p.id,
-          name: p.name,
-          role: p.role,
-          department: p.department,
-          year: p.year,
-          batch: p.batch,
-          title: p.title,
-          skills: p.skills,
-          email: p.email,
-        );
+        found = p.toUserModel();
       } catch (_) {
         final generatedName = cleanEmail.contains('@')
-            ? cleanEmail.split('@')[0].split('.').map((s) => s.isEmpty ? '' : '${s[0].toUpperCase()}${s.substring(1)}').join(' ')
+            ? cleanEmail
+                .split('@')[0]
+                .split('.')
+                .map((s) =>
+                    s.isEmpty ? '' : '${s[0].toUpperCase()}${s.substring(1)}')
+                .join(' ')
             : cleanEmail;
         found = UserModel(
           id: 'u_${DateTime.now().millisecondsSinceEpoch}',
           name: generatedName.isNotEmpty ? generatedName : 'Sairam Member',
           role: role,
           department: Department.cce,
+          departmentLocked: true,
           year: role == UserRole.student ? '3' : null,
-          title: role == UserRole.staff ? 'Faculty' : role == UserRole.management ? 'Administrator' : null,
+          title: role == UserRole.staff
+              ? 'Assistant Professor'
+              : role == UserRole.management
+                  ? 'Administrator'
+                  : null,
           email: cleanEmail,
           bio: 'Authenticated Sairam LinkUp member.',
-          skills: ['Academics', 'Collaboration'],
+          skills: const ['Academics', 'Collaboration'],
         );
       }
     }
@@ -93,17 +118,156 @@ class DemoProvider extends ChangeNotifier {
       name: name.trim(),
       role: role,
       department: department,
+      departmentLocked: true,
       year: year,
       title: title,
       batch: batch,
       email: email.trim(),
-      bio: 'Registered ${role == UserRole.student ? "Student" : role == UserRole.staff ? "Faculty" : "Management"} member at Sairam.',
-      skills: ['Campus Network', 'Innovation'],
+      bio:
+          'Registered ${role == UserRole.student ? "Student" : role == UserRole.staff ? "Staff" : "Management"} member in ${department.shortName}.',
+      skills: role == UserRole.student
+          ? const ['Campus Network', 'Problem Solving']
+          : const [],
+      areasOfExpertise: role == UserRole.staff
+          ? const ['Teaching & Mentorship']
+          : const [],
     );
     _users.add(newUser);
     _activeUser = newUser;
+    _peopleProvider?.upsertFromUserModel(newUser);
+    BackendService.syncSignup(newUser);
     notifyListeners();
     return newUser;
+  }
+
+  /// Updates mutable profile details while enforcing permanent department lock.
+  void updateProfile({
+    Department? attemptedDepartment,
+    String? name,
+    String? year,
+    String? title,
+    String? cgpa,
+    String? bio,
+    List<String>? skills,
+    List<String>? extracurriculars,
+    String? additionalInfo,
+    List<String>? areasOfExpertise,
+    List<String>? qualifications,
+    String? avatarBase64,
+    bool clearAvatar = false,
+  }) {
+    final current = _activeUser;
+    if (current == null) return;
+
+    if (attemptedDepartment != null) {
+      BackendService.assertDepartmentImmutable(current, attemptedDepartment);
+    }
+
+    final updated = current.copyWith(
+      name: name,
+      year: year,
+      title: title,
+      cgpa: cgpa,
+      bio: bio,
+      skills: skills,
+      extracurriculars: extracurriculars,
+      additionalInfo: additionalInfo,
+      areasOfExpertise: areasOfExpertise,
+      qualifications: qualifications,
+      avatarBase64: avatarBase64,
+      clearAvatar: clearAvatar,
+    );
+
+    _syncUserEverywhere(updated);
+    notifyListeners();
+  }
+
+  void addOrUpdateProject(ProjectItem item) {
+    final current = _activeUser;
+    if (current == null) return;
+    final list = List<ProjectItem>.from(current.projectsAndInternships);
+    final idx = list.indexWhere((p) => p.id == item.id);
+    if (idx >= 0) {
+      list[idx] = item;
+    } else {
+      list.insert(0, item);
+    }
+    _syncUserEverywhere(current.copyWith(projectsAndInternships: list));
+    notifyListeners();
+  }
+
+  void deleteProject(String projectId) {
+    final current = _activeUser;
+    if (current == null) return;
+    final list = current.projectsAndInternships
+        .where((p) => p.id != projectId)
+        .toList();
+    _syncUserEverywhere(current.copyWith(projectsAndInternships: list));
+    notifyListeners();
+  }
+
+  void addOrUpdateRecord({
+    required String profileOwnerId,
+    required ProfileRecord record,
+  }) {
+    final current = _activeUser;
+    if (current == null) return;
+    BackendService.assertRecordOwner(
+      requesterId: current.id,
+      profileOwnerId: profileOwnerId,
+    );
+
+    if (record.hasFile) {
+      BackendService.validateDocumentUpload(
+        requesterId: current.id,
+        profileOwnerId: profileOwnerId,
+        fileName: record.fileName!,
+        mimeType: record.mimeType ?? 'application/octet-stream',
+        sizeBytes: record.sizeBytes,
+      );
+    }
+
+    final list = List<ProfileRecord>.from(current.records);
+    final idx = list.indexWhere((r) => r.id == record.id);
+    if (idx >= 0) {
+      list[idx] = record;
+    } else {
+      list.insert(0, record);
+    }
+    _syncUserEverywhere(current.copyWith(records: list));
+    notifyListeners();
+  }
+
+  void deleteRecord({
+    required String profileOwnerId,
+    required String recordId,
+  }) {
+    final current = _activeUser;
+    if (current == null) return;
+    BackendService.assertRecordOwner(
+      requesterId: current.id,
+      profileOwnerId: profileOwnerId,
+    );
+    final list = current.records.where((r) => r.id != recordId).toList();
+    _syncUserEverywhere(current.copyWith(records: list));
+    notifyListeners();
+  }
+
+  void toggleRecordPrivacy({
+    required String profileOwnerId,
+    required String recordId,
+  }) {
+    final current = _activeUser;
+    if (current == null) return;
+    BackendService.assertRecordOwner(
+      requesterId: current.id,
+      profileOwnerId: profileOwnerId,
+    );
+    final list = current.records
+        .map((r) => r.id == recordId ? r.copyWith(isPublic: !r.isPublic) : r)
+        .toList();
+    _syncUserEverywhere(current.copyWith(records: list));
+    notifyListeners();
   }
 
   void switchUser(int index) {
@@ -121,33 +285,69 @@ class DemoProvider extends ChangeNotifier {
     }
   }
 
-  void switchDepartment(Department dept) {
-    if (_activeUser == null) return;
-    final current = _activeUser!;
-    _activeUser = UserModel(
-      id: current.id,
-      name: current.name,
-      role: current.role,
-      department: dept,
-      year: current.year,
-      batch: current.batch,
-      title: current.title,
-      bio: current.bio,
-      skills: current.skills,
-      email: current.email,
-    );
-    notifyListeners();
-  }
-
   void toggleTheme() {
     _isDark = !_isDark;
     notifyListeners();
   }
 }
 
+// ── Chat / Messaging Provider (Strict Student <-> Staff Rules) ───────────────
+class ChatProvider extends ChangeNotifier {
+  final List<ChatMessage> _messages = List.from(mockChatMessages);
+
+  List<ChatMessage> get allMessages => List.unmodifiable(_messages);
+
+  /// Returns only contacts that the [currentUser] is allowed to message.
+  /// Students can ONLY message Staff. Staff can message Students.
+  /// Students NEVER see other Students in messaging contacts.
+  List<Person> allowedContacts(UserModel currentUser, List<Person> directory) {
+    return directory.where((p) {
+      if (p.id == currentUser.id) return false;
+      return BackendService.canMessage(currentUser.role, p.role);
+    }).toList()
+      ..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+  }
+
+  List<ChatMessage> conversation(String userId, String peerId) {
+    return _messages
+        .where((m) =>
+            (m.senderId == userId && m.recipientId == peerId) ||
+            (m.senderId == peerId && m.recipientId == userId))
+        .toList()
+      ..sort((a, b) => a.sentAt.compareTo(b.sentAt));
+  }
+
+  ChatMessage? lastMessageWith(String userId, String peerId) {
+    final conv = conversation(userId, peerId);
+    return conv.isEmpty ? null : conv.last;
+  }
+
+  void sendMessage({
+    required UserModel sender,
+    required UserModel recipient,
+    required String text,
+  }) {
+    final trimmed = text.trim();
+    if (trimmed.isEmpty) return;
+
+    BackendService.assertCanMessage(sender, recipient);
+
+    final msg = ChatMessage(
+      id: 'cm_${DateTime.now().millisecondsSinceEpoch}',
+      senderId: sender.id,
+      recipientId: recipient.id,
+      text: trimmed,
+      sentAt: DateTime.now(),
+    );
+    _messages.add(msg);
+    BackendService.syncSendMessage(msg, sender, recipient);
+    notifyListeners();
+  }
+}
+
 // ── Announcement Provider ─────────────────────────────────────────────────────
 class AnnouncementProvider extends ChangeNotifier {
-  List<Announcement> _items = List.from(mockAnnouncements);
+  final List<Announcement> _items = List.from(mockAnnouncements);
   final Set<String> _bookmarked = {};
   AnnouncementCategory? _filterCategory;
   String _searchQuery = '';
@@ -207,7 +407,7 @@ class AnnouncementProvider extends ChangeNotifier {
 
 // ── Event Provider ────────────────────────────────────────────────────────────
 class EventProvider extends ChangeNotifier {
-  List<Event> _items = List.from(mockEvents);
+  final List<Event> _items = List.from(mockEvents);
   final Set<String> _rsvpd = {};
   EventCategory? _filterCategory;
   String _searchQuery = '';
@@ -324,10 +524,40 @@ class PeopleProvider extends ChangeNotifier {
   Department? _filterDept;
   String _searchQuery = '';
 
+  List<Person> get allPeople => List.unmodifiable(_all);
   List<Person> get items => _filtered;
   UserRole? get filterRole => _filterRole;
   Department? get filterDept => _filterDept;
   String get searchQuery => _searchQuery;
+
+  Person? findById(String id) {
+    try {
+      return _all.firstWhere((p) => p.id == id);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Person? findByName(String name) {
+    try {
+      return _all.firstWhere(
+        (p) => p.name.toLowerCase() == name.trim().toLowerCase(),
+      );
+    } catch (_) {
+      return null;
+    }
+  }
+
+  void upsertFromUserModel(UserModel user) {
+    final person = user.toPerson();
+    final idx = _all.indexWhere((p) => p.id == user.id);
+    if (idx >= 0) {
+      _all[idx] = person;
+    } else {
+      _all.add(person);
+    }
+    notifyListeners();
+  }
 
   List<Person> get _filtered {
     return _all.where((p) {
@@ -338,6 +568,7 @@ class PeopleProvider extends ChangeNotifier {
           p.name.toLowerCase().contains(q) ||
           p.department.displayName.toLowerCase().contains(q) ||
           p.skills.any((s) => s.toLowerCase().contains(q)) ||
+          p.areasOfExpertise.any((s) => s.toLowerCase().contains(q)) ||
           (p.batch ?? '').toLowerCase().contains(q);
       return matchRole && matchDept && matchSearch;
     }).toList();

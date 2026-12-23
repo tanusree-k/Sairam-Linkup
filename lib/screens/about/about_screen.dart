@@ -25,7 +25,7 @@ class AboutScreen extends StatelessWidget {
               background: Container(
                 decoration: const BoxDecoration(
                   gradient: LinearGradient(
-                    colors: [AppColors.primaryDark, AppColors.primary],
+                    colors: [Color(0xFF3E7FC2), Color(0xFF68A9E6)],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   ),

@@ -32,7 +32,7 @@ class _SignInScreenState extends State<SignInScreen> {
   final _signupPasswordController = TextEditingController();
   final _signupConfirmPasswordController = TextEditingController();
   final _signupExtraController = TextEditingController();
-  Department _signupDept = Department.cce;
+  Department? _signupDept;
   String _signupYear = '3';
   bool _obscureSignupPassword = true;
   bool _obscureConfirmPassword = true;
@@ -122,11 +122,18 @@ class _SignInScreenState extends State<SignInScreen> {
     final email = _signupEmailController.text.trim();
     final extra = _signupExtraController.text.trim();
 
+    if (_signupDept == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please select your department before registering.')),
+      );
+      return;
+    }
+
     final newUser = context.read<DemoProvider>().signUp(
       name: name,
       email: email,
       role: _selectedRole,
-      department: _signupDept,
+      department: _signupDept!,
       year: _selectedRole == UserRole.student ? _signupYear : null,
       title: _selectedRole != UserRole.student
           ? (extra.isNotEmpty ? extra : (_selectedRole == UserRole.staff ? 'Assistant Professor' : 'Administrator'))
@@ -163,7 +170,7 @@ class _SignInScreenState extends State<SignInScreen> {
             height: double.infinity,
             decoration: const BoxDecoration(
               gradient: LinearGradient(
-                colors: [AppColors.primaryDark, AppColors.primary],
+                colors: [Color(0xFF3E7FC2), Color(0xFF6BAEE8)],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
@@ -329,7 +336,7 @@ class _SignInScreenState extends State<SignInScreen> {
                 height: 56,
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
-                    colors: [AppColors.primaryDark, AppColors.primary],
+                    colors: [Color(0xFF3E7FC2), Color(0xFF6BAEE8)],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   ),
@@ -746,12 +753,14 @@ class _SignInScreenState extends State<SignInScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const Text(
-                      'Department',
+                      'Department (Permanent) *',
                       style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
                     ),
                     const SizedBox(height: 6),
                     DropdownButtonFormField<Department>(
                       value: _signupDept,
+                      hint: const Text('Select Dept', style: TextStyle(fontSize: 13)),
+                      validator: (v) => v == null ? 'Select department' : null,
                       decoration: const InputDecoration(
                         contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 12),
                         prefixIcon: Icon(Icons.school_outlined, size: 19, color: AppColors.textMuted),
@@ -763,7 +772,7 @@ class _SignInScreenState extends State<SignInScreen> {
                         );
                       }).toList(),
                       onChanged: (v) {
-                        if (v != null) setState(() => _signupDept = v);
+                        setState(() => _signupDept = v);
                       },
                     ),
                   ],
@@ -820,6 +829,19 @@ class _SignInScreenState extends State<SignInScreen> {
                     ],
                   ),
                 ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          const Row(
+            children: [
+              Icon(Icons.lock_outline_rounded, size: 13, color: AppColors.textMuted),
+              SizedBox(width: 5),
+              Expanded(
+                child: Text(
+                  'Department selection is permanent and cannot be modified after signup.',
+                  style: TextStyle(fontSize: 11.5, color: AppColors.textMuted),
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 12),

@@ -1,7 +1,8 @@
-// server.js - Lightweight static web server for Sairam LinkUp
+// server.js - Web server & API host for Sairam LinkUp
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
+const { handleApiRequest } = require('./api/index');
 
 const PORT = process.env.PORT || 8080;
 const WEB_DIR = path.join(__dirname, 'build', 'web');
@@ -25,14 +26,22 @@ const MIME_TYPES = {
   '.woff2': 'font/woff2',
 };
 
-const server = http.createServer((req, res) => {
-  // Normalize URL
-  let safeUrl = decodeURI(req.url.split('?')[0]);
+const server = http.createServer(async (req, res) => {
+  try {
+    if (await handleApiRequest(req, res)) {
+      return;
+    }
+  } catch (err) {
+    res.writeHead(500, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ error: err.message || 'Internal server error' }));
+    return;
+  }
+
+  let safeUrl = decodeURI((req.url || '/').split('?')[0]);
   if (safeUrl === '/') safeUrl = '/index.html';
 
   let filePath = path.join(WEB_DIR, safeUrl);
 
-  // Security check: ensure path is within WEB_DIR
   if (!filePath.startsWith(WEB_DIR)) {
     res.writeHead(403);
     res.end('Forbidden');
@@ -41,7 +50,6 @@ const server = http.createServer((req, res) => {
 
   fs.stat(filePath, (err, stats) => {
     if (err || !stats.isFile()) {
-      // SPA Fallback to index.html if file doesn't exist
       const indexPath = path.join(WEB_DIR, 'index.html');
       fs.readFile(indexPath, (indexErr, content) => {
         if (indexErr) {

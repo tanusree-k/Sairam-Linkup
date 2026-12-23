@@ -8,6 +8,7 @@ import '../../app/theme/app_colors.dart';
 import '../../widgets/common/clay_card.dart';
 import '../../widgets/common/avatar_widget.dart';
 import '../../widgets/common/category_chip.dart';
+import '../people/person_detail.dart';
 
 class AnnouncementDetail extends StatelessWidget {
   final Announcement announcement;
@@ -66,17 +67,45 @@ class AnnouncementDetail extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  ClayCard(
-                    padding: const EdgeInsets.all(16),
-                    child: Row(children: [
-                      AvatarWidget(initials: announcement.authorName[0], size: 44, role: UserRole.staff),
-                      const SizedBox(width: 12),
-                      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text(announcement.authorName, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
-                        Text(announcement.authorDept, style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
-                      ])),
-                      Text(DateFormat('MMM d, yyyy • h:mm a').format(announcement.postedAt), style: const TextStyle(fontSize: 11, color: AppColors.textMuted)),
-                    ]),
+                  Builder(
+                    builder: (context) {
+                      final matchedPerson =
+                          context.watch<PeopleProvider>().findByName(announcement.authorName);
+                      return ClayCard(
+                        padding: const EdgeInsets.all(16),
+                        onTap: matchedPerson != null
+                            ? () => Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => PersonDetail(person: matchedPerson),
+                                  ),
+                                )
+                            : null,
+                        child: Row(children: [
+                          AvatarWidget(
+                            initials: announcement.authorName[0],
+                            avatarBase64: matchedPerson?.avatarBase64,
+                            size: 44,
+                            role: matchedPerson?.role ?? UserRole.staff,
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(announcement.authorName, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
+                                Text(announcement.authorDept, style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
+                              ],
+                            ),
+                          ),
+                          Text(DateFormat('MMM d, yyyy • h:mm a').format(announcement.postedAt), style: const TextStyle(fontSize: 11, color: AppColors.textMuted)),
+                          if (matchedPerson != null) ...[
+                            const SizedBox(width: 6),
+                            const Icon(Icons.chevron_right_rounded, size: 18, color: AppColors.textMuted),
+                          ],
+                        ]),
+                      );
+                    },
                   ),
                   const SizedBox(height: 16),
                   ClayCard(

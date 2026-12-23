@@ -91,14 +91,14 @@ class _HomeScreenState extends State<HomeScreen> {
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
           gradient: const LinearGradient(
-            colors: [AppColors.primaryDark, AppColors.primary],
+            colors: [Color(0xFF3E7FC2), Color(0xFF68A9E6)],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),
           borderRadius: BorderRadius.circular(18),
           boxShadow: [
             BoxShadow(
-              color: AppColors.primaryDark.withValues(alpha: 0.18),
+              color: AppColors.primary.withValues(alpha: 0.14),
               blurRadius: 16,
               offset: const Offset(0, 6),
             ),

@@ -11,11 +11,19 @@ void main() {
   runApp(
     MultiProvider(
       providers: [
-        ChangeNotifierProvider(create: (_) => DemoProvider()),
+        ChangeNotifierProvider(create: (_) => PeopleProvider()),
+        ChangeNotifierProxyProvider<PeopleProvider, DemoProvider>(
+          create: (_) => DemoProvider(),
+          update: (_, people, demo) {
+            final d = demo ?? DemoProvider();
+            d.attachPeopleProvider(people);
+            return d;
+          },
+        ),
+        ChangeNotifierProvider(create: (_) => ChatProvider()),
         ChangeNotifierProvider(create: (_) => AnnouncementProvider()),
         ChangeNotifierProvider(create: (_) => EventProvider()),
         ChangeNotifierProvider(create: (_) => OpportunityProvider()),
-        ChangeNotifierProvider(create: (_) => PeopleProvider()),
       ],
       child: const SairamLinkUpApp(),
     ),

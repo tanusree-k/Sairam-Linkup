@@ -1,4 +1,5 @@
 // lib/widgets/common/avatar_widget.dart
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import '../../app/theme/app_colors.dart';
 import '../../models/models.dart';
@@ -6,6 +7,7 @@ import '../../models/models.dart';
 class AvatarWidget extends StatelessWidget {
   final String? initials;
   final String? name;
+  final String? avatarBase64;
   final double size;
   final double? radius;
   final UserRole? role;
@@ -15,6 +17,7 @@ class AvatarWidget extends StatelessWidget {
     super.key,
     this.initials,
     this.name,
+    this.avatarBase64,
     this.size = 44,
     this.radius,
     this.role,
@@ -50,13 +53,34 @@ class AvatarWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final bg = _colorFor();
     final s = _actualSize;
+
+    if (avatarBase64 != null && avatarBase64!.isNotEmpty) {
+      try {
+        final bytes = base64Decode(avatarBase64!);
+        return Container(
+          width: s,
+          height: s,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(s * 0.28),
+            border: Border.all(color: AppColors.border, width: 1.2),
+            image: DecorationImage(
+              image: MemoryImage(bytes),
+              fit: BoxFit.cover,
+            ),
+          ),
+        );
+      } catch (_) {
+        // Fall back to initials if image bytes cannot be decoded
+      }
+    }
+
     return Container(
       width: s,
       height: s,
       decoration: BoxDecoration(
-        color: bg.withValues(alpha: 0.12),
+        color: bg.withValues(alpha: 0.13),
         borderRadius: BorderRadius.circular(s * 0.28),
-        border: Border.all(color: bg.withValues(alpha: 0.24), width: 1.2),
+        border: Border.all(color: bg.withValues(alpha: 0.26), width: 1.2),
       ),
       alignment: Alignment.center,
       child: Text(
@@ -104,9 +128,9 @@ class RoleBadge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
       decoration: BoxDecoration(
-        color: _color.withValues(alpha: 0.10),
+        color: AppColors.clayBlue,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: _color.withValues(alpha: 0.22)),
+        border: Border.all(color: _color.withValues(alpha: 0.24)),
       ),
       child: Text(
         _label,

@@ -11,6 +11,7 @@ import '../../screens/opportunities/opportunities_screen.dart';
 import '../../screens/department/department_screen.dart';
 import '../../screens/events/events_screen.dart';
 import '../../screens/people/people_screen.dart';
+import '../../screens/chat/chat_screen.dart';
 import '../../screens/profile/profile_screen.dart';
 import '../../screens/about/about_screen.dart';
 
@@ -26,22 +27,24 @@ class _AppShellState extends State<AppShell> {
 
   final List<_NavItem> _navItems = const [
     _NavItem(icon: Icons.home_outlined, activeIcon: Icons.home_rounded, label: 'Home'),
-    _NavItem(icon: Icons.campaign_outlined, activeIcon: Icons.campaign_rounded, label: 'Announcements'),
-    _NavItem(icon: Icons.work_outline_rounded, activeIcon: Icons.work_rounded, label: 'Opportunities'),
+    _NavItem(icon: Icons.chat_bubble_outline_rounded, activeIcon: Icons.chat_bubble_rounded, label: 'Messages'),
     _NavItem(icon: Icons.school_outlined, activeIcon: Icons.school_rounded, label: 'Department'),
+    _NavItem(icon: Icons.people_outline_rounded, activeIcon: Icons.people_rounded, label: 'Directory'),
+    _NavItem(icon: Icons.campaign_outlined, activeIcon: Icons.campaign_rounded, label: 'Notices'),
     _NavItem(icon: Icons.event_outlined, activeIcon: Icons.event_rounded, label: 'Events'),
-    _NavItem(icon: Icons.people_outline_rounded, activeIcon: Icons.people_rounded, label: 'People'),
+    _NavItem(icon: Icons.work_outline_rounded, activeIcon: Icons.work_rounded, label: 'Careers'),
     _NavItem(icon: Icons.person_outline_rounded, activeIcon: Icons.person_rounded, label: 'Profile'),
     _NavItem(icon: Icons.info_outline_rounded, activeIcon: Icons.info_rounded, label: 'About'),
   ];
 
   late final List<Widget> _screens = [
     const HomeScreen(),
-    const AnnouncementsScreen(),
-    const OpportunitiesScreen(),
+    const ChatScreen(),
     const DepartmentScreen(),
-    const EventsScreen(),
     const PeopleScreen(),
+    const AnnouncementsScreen(),
+    const EventsScreen(),
+    const OpportunitiesScreen(),
     const ProfileScreen(),
     const AboutScreen(),
   ];
@@ -70,7 +73,7 @@ class _AppShellState extends State<AppShell> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
-      backgroundColor: isDark ? const Color(0xFF0B1120) : AppColors.background,
+      backgroundColor: isDark ? const Color(0xFF0F172A) : AppColors.background,
       body: SafeArea(
         child: Column(
           children: [
@@ -104,8 +107,8 @@ class _AppShellState extends State<AppShell> {
 
   Widget _buildTopBar(BuildContext context, UserModel user, double width, bool isDark) {
     final rColor = _roleColor(user.role);
-    final surfaceColor = isDark ? const Color(0xFF111827) : AppColors.surface;
-    final borderColor = isDark ? const Color(0xFF1F2937) : AppColors.border;
+    final surfaceColor = isDark ? const Color(0xFF162032) : AppColors.surface;
+    final borderColor = isDark ? const Color(0xFF26354D) : AppColors.border;
 
     return Container(
       height: 60,
@@ -116,7 +119,6 @@ class _AppShellState extends State<AppShell> {
       ),
       child: Row(
         children: [
-          // Brand Emblem
           Container(
             width: 34,
             height: 34,
@@ -155,7 +157,7 @@ class _AppShellState extends State<AppShell> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
               decoration: BoxDecoration(
-                color: isDark ? const Color(0xFF1F2937) : AppColors.surfaceVariant,
+                color: isDark ? const Color(0xFF1E293B) : AppColors.clayBlue,
                 borderRadius: BorderRadius.circular(6),
                 border: Border.all(color: borderColor),
               ),
@@ -164,30 +166,32 @@ class _AppShellState extends State<AppShell> {
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w700,
-                  color: isDark ? const Color(0xFFD1D5DB) : AppColors.textSecondary,
+                  color: isDark ? const Color(0xFF93C5FD) : AppColors.primaryDark,
                 ),
               ),
             ),
           ],
-
           const Spacer(),
-
-          // Active User Profile Pill (Clickable -> Profile)
           if (width >= 440) ...[
             InkWell(
-              onTap: () => setState(() => _selectedIndex = 6),
+              onTap: () => setState(() => _selectedIndex = 7),
               borderRadius: BorderRadius.circular(20),
               child: Container(
                 padding: const EdgeInsets.fromLTRB(5, 4, 10, 4),
                 decoration: BoxDecoration(
-                  color: isDark ? const Color(0xFF1F2937) : AppColors.surfaceVariant,
+                  color: isDark ? const Color(0xFF1E293B) : AppColors.surfaceVariant,
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(color: borderColor),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    AvatarWidget(initials: user.initials, size: 24, role: user.role),
+                    AvatarWidget(
+                      initials: user.initials,
+                      avatarBase64: user.avatarBase64,
+                      size: 24,
+                      role: user.role,
+                    ),
                     const SizedBox(width: 8),
                     Text(
                       width >= 680 ? user.name : user.roleLabel,
@@ -202,7 +206,7 @@ class _AppShellState extends State<AppShell> {
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
                         decoration: BoxDecoration(
-                          color: rColor.withValues(alpha: 0.12),
+                          color: AppColors.clayBlue,
                           borderRadius: BorderRadius.circular(10),
                         ),
                         child: Text(
@@ -221,8 +225,6 @@ class _AppShellState extends State<AppShell> {
             ),
             const SizedBox(width: 8),
           ],
-
-          // Clean Sign Out Button
           TextButton.icon(
             onPressed: () {
               context.read<DemoProvider>().logout();
@@ -250,11 +252,11 @@ class _AppShellState extends State<AppShell> {
   }
 
   Widget _buildSidebar(BuildContext context, bool isDark) {
-    final surfaceColor = isDark ? const Color(0xFF111827) : AppColors.surface;
-    final borderColor = isDark ? const Color(0xFF1F2937) : AppColors.border;
+    final surfaceColor = isDark ? const Color(0xFF162032) : AppColors.surface;
+    final borderColor = isDark ? const Color(0xFF26354D) : AppColors.border;
 
     return Container(
-      width: 228,
+      width: 224,
       decoration: BoxDecoration(
         color: surfaceColor,
         border: Border(right: BorderSide(color: borderColor)),
@@ -271,17 +273,17 @@ class _AppShellState extends State<AppShell> {
                 fontSize: 10,
                 fontWeight: FontWeight.w700,
                 letterSpacing: 1.1,
-                color: isDark ? const Color(0xFF6B7280) : AppColors.textMuted,
+                color: isDark ? const Color(0xFF94A3B8) : AppColors.textMuted,
               ),
             ),
           ),
-          ...List.generate(6, (i) => _buildSidebarItem(i, _navItems[i], isDark)),
-          const SizedBox(height: 12),
+          ...List.generate(7, (i) => _buildSidebarItem(i, _navItems[i], isDark)),
+          const SizedBox(height: 10),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 18),
             child: Divider(color: borderColor, height: 1),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 4),
             child: Text(
@@ -290,12 +292,12 @@ class _AppShellState extends State<AppShell> {
                 fontSize: 10,
                 fontWeight: FontWeight.w700,
                 letterSpacing: 1.1,
-                color: isDark ? const Color(0xFF6B7280) : AppColors.textMuted,
+                color: isDark ? const Color(0xFF94A3B8) : AppColors.textMuted,
               ),
             ),
           ),
           ...List.generate(2, (offset) {
-            final i = offset + 6;
+            final i = offset + 7;
             return _buildSidebarItem(i, _navItems[i], isDark);
           }),
           const Spacer(),
@@ -304,13 +306,13 @@ class _AppShellState extends State<AppShell> {
             child: Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: isDark ? const Color(0xFF1F2937) : AppColors.background,
+                color: isDark ? const Color(0xFF1E293B) : AppColors.clayBlue,
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(color: borderColor),
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.verified_rounded, size: 16, color: AppColors.primary),
+                  const Icon(Icons.verified_rounded, size: 16, color: AppColors.primaryDark),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
@@ -318,7 +320,7 @@ class _AppShellState extends State<AppShell> {
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w600,
-                        color: isDark ? const Color(0xFFD1D5DB) : AppColors.textSecondary,
+                        color: isDark ? const Color(0xFFE2E8F0) : AppColors.primaryDark,
                       ),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
@@ -344,10 +346,10 @@ class _AppShellState extends State<AppShell> {
           borderRadius: BorderRadius.circular(10),
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 160),
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
             decoration: BoxDecoration(
               color: isSelected
-                  ? (isDark ? AppColors.primary.withValues(alpha: 0.18) : AppColors.clayBlue)
+                  ? (isDark ? AppColors.primary.withValues(alpha: 0.2) : AppColors.clayBlue)
                   : Colors.transparent,
               borderRadius: BorderRadius.circular(10),
             ),
@@ -357,8 +359,8 @@ class _AppShellState extends State<AppShell> {
                   isSelected ? item.activeIcon : item.icon,
                   size: 20,
                   color: isSelected
-                      ? (isDark ? AppColors.primaryLight : AppColors.primary)
-                      : (isDark ? const Color(0xFF9CA3AF) : AppColors.textSecondary),
+                      ? (isDark ? AppColors.primaryLight : AppColors.primaryDark)
+                      : (isDark ? const Color(0xFF94A3B8) : AppColors.textSecondary),
                 ),
                 const SizedBox(width: 12),
                 Text(
@@ -367,8 +369,8 @@ class _AppShellState extends State<AppShell> {
                     fontSize: 13.5,
                     fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                     color: isSelected
-                        ? (isDark ? Colors.white : AppColors.primary)
-                        : (isDark ? const Color(0xFFD1D5DB) : AppColors.textPrimary),
+                        ? (isDark ? Colors.white : AppColors.primaryDark)
+                        : (isDark ? const Color(0xFFE2E8F0) : AppColors.textPrimary),
                   ),
                 ),
               ],
@@ -380,8 +382,8 @@ class _AppShellState extends State<AppShell> {
   }
 
   Widget _buildNavRail(bool isDark) {
-    final surfaceColor = isDark ? const Color(0xFF111827) : AppColors.surface;
-    final borderColor = isDark ? const Color(0xFF1F2937) : AppColors.border;
+    final surfaceColor = isDark ? const Color(0xFF162032) : AppColors.surface;
+    final borderColor = isDark ? const Color(0xFF26354D) : AppColors.border;
 
     return Container(
       decoration: BoxDecoration(
@@ -408,8 +410,8 @@ class _AppShellState extends State<AppShell> {
 
   Widget _buildBottomNav(BuildContext context, bool isDark) {
     final displayIndex = _selectedIndex < _bottomNavCount ? _selectedIndex : _bottomNavCount - 1;
-    final surfaceColor = isDark ? const Color(0xFF111827) : AppColors.surface;
-    final borderColor = isDark ? const Color(0xFF1F2937) : AppColors.border;
+    final surfaceColor = isDark ? const Color(0xFF162032) : AppColors.surface;
+    final borderColor = isDark ? const Color(0xFF26354D) : AppColors.border;
 
     return Container(
       decoration: BoxDecoration(
@@ -418,7 +420,7 @@ class _AppShellState extends State<AppShell> {
       ),
       child: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
@@ -428,7 +430,7 @@ class _AppShellState extends State<AppShell> {
                   .asMap()
                   .entries
                   .map((e) => _buildNavItem(e.key, e.value, e.key == displayIndex, isDark)),
-              _buildMoreButton(context, displayIndex == 4, isDark),
+              _buildMoreButton(context, _selectedIndex >= 4, isDark),
             ],
           ),
         ),
@@ -442,7 +444,7 @@ class _AppShellState extends State<AppShell> {
       behavior: HitTestBehavior.opaque,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 180),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
         decoration: BoxDecoration(
           color: isSelected
               ? (isDark ? AppColors.primary.withValues(alpha: 0.2) : AppColors.clayBlue)
@@ -452,7 +454,7 @@ class _AppShellState extends State<AppShell> {
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Icon(
             isSelected ? item.activeIcon : item.icon,
-            color: isSelected ? AppColors.primary : AppColors.textMuted,
+            color: isSelected ? AppColors.primaryDark : AppColors.textMuted,
             size: 22,
           ),
           const SizedBox(height: 3),
@@ -461,7 +463,7 @@ class _AppShellState extends State<AppShell> {
             style: TextStyle(
               fontSize: 10.5,
               fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-              color: isSelected ? AppColors.primary : AppColors.textMuted,
+              color: isSelected ? AppColors.primaryDark : AppColors.textMuted,
             ),
           ),
         ]),
@@ -475,7 +477,7 @@ class _AppShellState extends State<AppShell> {
       behavior: HitTestBehavior.opaque,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 180),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
         decoration: BoxDecoration(
           color: isSelected
               ? (isDark ? AppColors.primary.withValues(alpha: 0.2) : AppColors.clayBlue)
@@ -483,13 +485,13 @@ class _AppShellState extends State<AppShell> {
           borderRadius: BorderRadius.circular(12),
         ),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Icon(Icons.more_horiz_rounded, color: isSelected ? AppColors.primary : AppColors.textMuted, size: 22),
+          Icon(Icons.more_horiz_rounded, color: isSelected ? AppColors.primaryDark : AppColors.textMuted, size: 22),
           const SizedBox(height: 3),
           Text(
             'More',
             style: TextStyle(
               fontSize: 10.5,
-              color: isSelected ? AppColors.primary : AppColors.textMuted,
+              color: isSelected ? AppColors.primaryDark : AppColors.textMuted,
               fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
             ),
           ),
@@ -505,7 +507,7 @@ class _AppShellState extends State<AppShell> {
       backgroundColor: Colors.transparent,
       builder: (ctx) => Container(
         decoration: BoxDecoration(
-          color: isDark ? const Color(0xFF111827) : AppColors.surface,
+          color: isDark ? const Color(0xFF162032) : AppColors.surface,
           borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
         ),
         padding: const EdgeInsets.all(24),
@@ -521,7 +523,7 @@ class _AppShellState extends State<AppShell> {
                 margin: const EdgeInsets.only(bottom: 18),
               ),
             ),
-            const Text('More Options', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+            const Text('More Sections', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
             const SizedBox(height: 14),
             ..._navItems.skip(4).toList().asMap().entries.map((e) {
               final index = e.key + 4;
@@ -530,7 +532,7 @@ class _AppShellState extends State<AppShell> {
                 leading: Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(color: AppColors.clayBlue, borderRadius: BorderRadius.circular(10)),
-                  child: Icon(e.value.activeIcon, color: AppColors.primary, size: 20),
+                  child: Icon(e.value.activeIcon, color: AppColors.primaryDark, size: 20),
                 ),
                 title: Text(e.value.label, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
                 trailing: const Icon(Icons.chevron_right_rounded, color: AppColors.textMuted, size: 20),

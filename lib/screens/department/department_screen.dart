@@ -109,7 +109,7 @@ class _DepartmentScreenState extends State<DepartmentScreen> with SingleTickerPr
                 background: Container(
                   decoration: const BoxDecoration(
                     gradient: LinearGradient(
-                      colors: [AppColors.primaryDark, AppColors.primary],
+                      colors: [Color(0xFF3E7FC2), Color(0xFF68A9E6)],
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                     ),
@@ -249,45 +249,58 @@ class _DepartmentScreenState extends State<DepartmentScreen> with SingleTickerPr
         ),
         const SizedBox(height: 16),
 
-        // HOD Card
-        ClayCard(
-          shadowColor: AppColors.primary.withOpacity(0.08),
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Row(
-              children: [
-                AvatarWidget(
-                  name: info.hod,
-                  role: UserRole.staff,
-                  radius: 26,
+        // HOD Card (Tap to view HOD profile)
+        Builder(
+          builder: (context) {
+            final hodPerson = context.watch<PeopleProvider>().findByName(info.hod);
+            return ClayCard(
+              onTap: hodPerson != null
+                  ? () => Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (_) => PersonDetail(person: hodPerson)),
+                      )
+                  : null,
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Row(
+                  children: [
+                    AvatarWidget(
+                      name: info.hod,
+                      avatarBase64: hodPerson?.avatarBase64,
+                      role: UserRole.staff,
+                      radius: 26,
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            'Head of Department',
+                            style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.primaryDark),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            info.hod,
+                            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AppColors.textPrimary),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            'Department of ${_selectedDept.displayName}',
+                            style: const TextStyle(fontSize: 12, color: AppColors.textMuted),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (hodPerson != null)
+                      const Icon(Icons.chevron_right_rounded, color: AppColors.textMuted),
+                  ],
                 ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        'Head of Department',
-                        style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.primary),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        info.hod,
-                        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AppColors.textPrimary),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        'Department of ${_selectedDept.displayName}',
-                        style: const TextStyle(fontSize: 12, color: AppColors.textMuted),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
+              ),
+            );
+          },
         ),
         const SizedBox(height: 16),
 
@@ -446,8 +459,10 @@ class _DepartmentScreenState extends State<DepartmentScreen> with SingleTickerPr
 
   // ── Students Tab ─────────────────────────────────────────────────────────────
   Widget _buildStudentsTab() {
-    final people = mockPeople
-        .where((p) => p.department == _selectedDept && p.role == UserRole.student)
+    final people = context
+        .watch<PeopleProvider>()
+        .forDept(_selectedDept)
+        .where((p) => p.role == UserRole.student)
         .toList()
       ..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
 
@@ -478,8 +493,10 @@ class _DepartmentScreenState extends State<DepartmentScreen> with SingleTickerPr
 
   // ── Staff Tab ────────────────────────────────────────────────────────────────
   Widget _buildStaffTab() {
-    final staff = mockPeople
-        .where((p) => p.department == _selectedDept && p.role == UserRole.staff)
+    final staff = context
+        .watch<PeopleProvider>()
+        .forDept(_selectedDept)
+        .where((p) => p.role == UserRole.staff)
         .toList();
 
     if (staff.isEmpty) {

@@ -20,13 +20,13 @@ class AppTheme {
       scaffoldBackgroundColor: AppColors.background,
       textTheme: baseTextTheme.copyWith(
         displayLarge: GoogleFonts.plusJakartaSans(
-          fontSize: 32, fontWeight: FontWeight.w800, color: AppColors.textPrimary, letterSpacing: -0.5,
+          fontSize: 30, fontWeight: FontWeight.w700, color: AppColors.textPrimary, letterSpacing: -0.4,
         ),
         displayMedium: GoogleFonts.plusJakartaSans(
-          fontSize: 28, fontWeight: FontWeight.w800, color: AppColors.textPrimary, letterSpacing: -0.4,
+          fontSize: 26, fontWeight: FontWeight.w700, color: AppColors.textPrimary, letterSpacing: -0.3,
         ),
         headlineLarge: GoogleFonts.plusJakartaSans(
-          fontSize: 24, fontWeight: FontWeight.w700, color: AppColors.textPrimary, letterSpacing: -0.3,
+          fontSize: 23, fontWeight: FontWeight.w700, color: AppColors.textPrimary, letterSpacing: -0.3,
         ),
         headlineMedium: GoogleFonts.plusJakartaSans(
           fontSize: 20, fontWeight: FontWeight.w700, color: AppColors.textPrimary, letterSpacing: -0.2,
@@ -85,16 +85,16 @@ class AppTheme {
           backgroundColor: AppColors.primary,
           foregroundColor: AppColors.textOnPrimary,
           elevation: 0,
-          padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 13),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
           textStyle: GoogleFonts.plusJakartaSans(fontSize: 14, fontWeight: FontWeight.w600),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          foregroundColor: AppColors.primary,
+          foregroundColor: AppColors.primaryDark,
           side: const BorderSide(color: AppColors.border),
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
           textStyle: GoogleFonts.plusJakartaSans(fontSize: 14, fontWeight: FontWeight.w600),
         ),
@@ -112,33 +112,33 @@ class AppTheme {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: AppColors.primary, width: 1.6),
+          borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
         ),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-        hintStyle: GoogleFonts.plusJakartaSans(fontSize: 14, color: AppColors.textMuted),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        hintStyle: GoogleFonts.plusJakartaSans(fontSize: 13.5, color: AppColors.textMuted),
       ),
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: AppColors.surface,
         indicatorColor: AppColors.clayBlue,
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
-            return GoogleFonts.plusJakartaSans(fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.primary);
+            return GoogleFonts.plusJakartaSans(fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.primaryDark);
           }
           return GoogleFonts.plusJakartaSans(fontSize: 11, fontWeight: FontWeight.w500, color: AppColors.textMuted);
         }),
         iconTheme: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
-            return const IconThemeData(color: AppColors.primary, size: 22);
+            return const IconThemeData(color: AppColors.primaryDark, size: 22);
           }
           return const IconThemeData(color: AppColors.textMuted, size: 22);
         }),
       ),
       navigationRailTheme: NavigationRailThemeData(
         backgroundColor: AppColors.surface,
-        selectedIconTheme: const IconThemeData(color: AppColors.primary),
+        selectedIconTheme: const IconThemeData(color: AppColors.primaryDark),
         unselectedIconTheme: const IconThemeData(color: AppColors.textMuted),
         selectedLabelTextStyle: GoogleFonts.plusJakartaSans(
-          fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.primary,
+          fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.primaryDark,
         ),
         unselectedLabelTextStyle: GoogleFonts.plusJakartaSans(
           fontSize: 11, fontWeight: FontWeight.w500, color: AppColors.textMuted,
@@ -164,63 +164,63 @@ class AppTheme {
       colorScheme: ColorScheme.fromSeed(
         seedColor: AppColors.primary,
         brightness: Brightness.dark,
-        primary: const Color(0xFF3B82F6),
-        secondary: const Color(0xFF38BDF8),
-        surface: const Color(0xFF111827),
-        error: const Color(0xFFEF4444),
+        primary: const Color(0xFF7CB9F0),
+        secondary: const Color(0xFF93C5FD),
+        surface: const Color(0xFF162032),
+        error: const Color(0xFFE57373),
       ),
-      scaffoldBackgroundColor: const Color(0xFF0B1120),
+      scaffoldBackgroundColor: const Color(0xFF0F172A),
       textTheme: baseTextTheme.copyWith(
         headlineMedium: GoogleFonts.plusJakartaSans(
-          fontSize: 20, fontWeight: FontWeight.w700, color: const Color(0xFFF9FAFB),
+          fontSize: 20, fontWeight: FontWeight.w700, color: const Color(0xFFF1F5F9),
         ),
         titleLarge: GoogleFonts.plusJakartaSans(
-          fontSize: 16, fontWeight: FontWeight.w700, color: const Color(0xFFF9FAFB),
+          fontSize: 16, fontWeight: FontWeight.w700, color: const Color(0xFFF1F5F9),
         ),
         bodyLarge: GoogleFonts.plusJakartaSans(
-          fontSize: 15, color: const Color(0xFFF3F4F6),
+          fontSize: 15, color: const Color(0xFFE2E8F0),
         ),
         bodyMedium: GoogleFonts.plusJakartaSans(
-          fontSize: 14, color: const Color(0xFF9CA3AF),
+          fontSize: 14, color: const Color(0xFF94A3B8),
         ),
       ),
       cardTheme: CardThemeData(
         elevation: 0,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
-          side: const BorderSide(color: Color(0xFF1F2937), width: 1),
+          side: const BorderSide(color: Color(0xFF26354D), width: 1),
         ),
-        color: const Color(0xFF111827),
+        color: const Color(0xFF162032),
       ),
       appBarTheme: AppBarTheme(
-        backgroundColor: const Color(0xFF111827),
+        backgroundColor: const Color(0xFF162032),
         elevation: 0,
         scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
         titleTextStyle: GoogleFonts.plusJakartaSans(
-          fontSize: 19, fontWeight: FontWeight.w700, color: const Color(0xFFF9FAFB),
+          fontSize: 19, fontWeight: FontWeight.w700, color: const Color(0xFFF1F5F9),
         ),
-        iconTheme: const IconThemeData(color: Color(0xFFF9FAFB)),
+        iconTheme: const IconThemeData(color: Color(0xFFF1F5F9)),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: const Color(0xFF1F2937),
+        fillColor: const Color(0xFF1E293B),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Color(0xFF374151)),
+          borderSide: const BorderSide(color: Color(0xFF334155)),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Color(0xFF374151)),
+          borderSide: const BorderSide(color: Color(0xFF334155)),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Color(0xFF3B82F6), width: 1.6),
+          borderSide: const BorderSide(color: Color(0xFF7CB9F0), width: 1.5),
         ),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-        hintStyle: GoogleFonts.plusJakartaSans(fontSize: 14, color: const Color(0xFF9CA3AF)),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        hintStyle: GoogleFonts.plusJakartaSans(fontSize: 13.5, color: const Color(0xFF94A3B8)),
       ),
-      dividerTheme: const DividerThemeData(color: Color(0xFF1F2937), thickness: 1),
+      dividerTheme: const DividerThemeData(color: Color(0xFF26354D), thickness: 1),
     );
   }
 }
