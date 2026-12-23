@@ -427,8 +427,12 @@ class ProfileDetailsBody extends StatelessWidget {
               'Department',
               '${profile.department.displayName} (${profile.department.shortName}) · Permanent',
             ),
-            _infoRow('Email Address', profile.email),
+            if (profile.email.isNotEmpty) _infoRow('Email Address', profile.email),
             if (profile.role == UserRole.student) ...[
+              if ((profile.studentId ?? '').isNotEmpty)
+                _infoRow('Student ID', profile.studentId!),
+              if ((profile.registrationNumber ?? '').isNotEmpty)
+                _infoRow('Register No.', profile.registrationNumber!),
               _infoRow('Year of Study', 'Year ${profile.year ?? "—"}'),
               if (profile.batch != null) _infoRow('Batch', profile.batch!),
               _infoRow(

@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../models/models.dart';
 import '../../providers/app_provider.dart';
 import '../../data/mock_data.dart';
+import '../../services/backend_service.dart';
 import '../../app/theme/app_colors.dart';
 import '../../widgets/common/clay_card.dart';
 import '../../widgets/common/avatar_widget.dart';
@@ -58,7 +59,7 @@ class _SignInScreenState extends State<SignInScreen> {
   void _fillDefaultLoginForRole(UserRole role) {
     switch (role) {
       case UserRole.student:
-        _loginEmailController.text = 'tanusree.k@sairam.edu.in';
+        _loginEmailController.text = 'SIT23CO005';
         _loginPasswordController.text = 'sairam123';
         break;
       case UserRole.staff:
@@ -75,6 +76,10 @@ class _SignInScreenState extends State<SignInScreen> {
   void _onRoleChanged(UserRole role) {
     setState(() {
       _selectedRole = role;
+      // Students cannot self-register; force Sign In view when Student is selected.
+      if (role == UserRole.student) {
+        _isSignUp = false;
+      }
       _fillDefaultLoginForRole(role);
     });
   }
@@ -85,22 +90,36 @@ class _SignInScreenState extends State<SignInScreen> {
 
     if (email.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please enter your institutional email or name')),
+        SnackBar(
+          content: Text(
+            _selectedRole == UserRole.student
+                ? 'Please enter your institutional email, Student ID, or Registration Number'
+                : 'Please enter your institutional email or name',
+          ),
+        ),
       );
       return;
     }
 
-    final success = context.read<DemoProvider>().loginWithCredentials(
-      email: email,
-      password: password,
-      role: _selectedRole,
-    );
-
-    if (success) {
+    try {
+      final success = context.read<DemoProvider>().loginWithCredentials(
+        email: email,
+        password: password,
+        role: _selectedRole,
+      );
+      if (success && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Signed in as ${_selectedRole.name[0].toUpperCase()}${_selectedRole.name.substring(1)}'),
+            backgroundColor: AppColors.primary,
+          ),
+        );
+      }
+    } on PolicyViolationException catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Signed in as ${_selectedRole.name[0].toUpperCase()}${_selectedRole.name.substring(1)}'),
-          backgroundColor: AppColors.primary,
+          content: Text(e.message),
+          backgroundColor: AppColors.error,
         ),
       );
     }
@@ -398,37 +417,6 @@ class _SignInScreenState extends State<SignInScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // Segmented Auth Switcher
-            Container(
-              padding: const EdgeInsets.all(4),
-              decoration: BoxDecoration(
-                color: AppColors.surfaceVariant,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppColors.border),
-              ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: _buildAuthTab(
-                      label: 'Sign In',
-                      icon: Icons.login_rounded,
-                      isActive: !_isSignUp,
-                      onTap: () => setState(() => _isSignUp = false),
-                    ),
-                  ),
-                  Expanded(
-                    child: _buildAuthTab(
-                      label: 'Sign Up',
-                      icon: Icons.person_add_outlined,
-                      isActive: _isSignUp,
-                      onTap: () => setState(() => _isSignUp = true),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 20),
-
             // Role Selector
             const Text(
               'Select Your Portal Role',
@@ -466,9 +454,69 @@ class _SignInScreenState extends State<SignInScreen> {
                 ),
               ],
             ),
+            const SizedBox(height: 18),
+
+            // Segmented Auth Switcher — Sign Up is ONLY available for Staff / Management
+            if (_selectedRole == UserRole.student)
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                decoration: BoxDecoration(
+                  color: AppColors.clayBlue,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: AppColors.primary.withValues(alpha: 0.22)),
+                ),
+                child: const Row(
+                  children: [
+                    Icon(Icons.lock_outline_rounded, size: 16, color: AppColors.primaryDark),
+                    SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        'Student accounts are pre-registered by the institution. Log in with your institutional email, Student ID, or Registration Number.',
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.primaryDark,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              )
+            else
+              Container(
+                padding: const EdgeInsets.all(4),
+                decoration: BoxDecoration(
+                  color: AppColors.surfaceVariant,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: AppColors.border),
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: _buildAuthTab(
+                        label: 'Sign In',
+                        icon: Icons.login_rounded,
+                        isActive: !_isSignUp,
+                        onTap: () => setState(() => _isSignUp = false),
+                      ),
+                    ),
+                    Expanded(
+                      child: _buildAuthTab(
+                        label: 'Sign Up',
+                        icon: Icons.person_add_outlined,
+                        isActive: _isSignUp,
+                        onTap: () => setState(() => _isSignUp = true),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             const SizedBox(height: 20),
 
-            if (!_isSignUp) _buildSignInForm() else _buildSignUpForm(),
+            if (_selectedRole == UserRole.student || !_isSignUp)
+              _buildSignInForm()
+            else
+              _buildSignUpForm(),
           ],
         ),
       ),
@@ -679,28 +727,29 @@ class _SignInScreenState extends State<SignInScreen> {
             ),
           ),
         ),
-        const SizedBox(height: 14),
-
-        Center(
-          child: GestureDetector(
-            onTap: () => setState(() => _isSignUp = true),
-            child: RichText(
-              text: const TextSpan(
-                style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
-                children: [
-                  TextSpan(text: "Don't have an account? "),
-                  TextSpan(
-                    text: 'Create an account',
-                    style: TextStyle(
-                      color: AppColors.primary,
-                      fontWeight: FontWeight.w700,
+        if (_selectedRole != UserRole.student) ...[
+          const SizedBox(height: 14),
+          Center(
+            child: GestureDetector(
+              onTap: () => setState(() => _isSignUp = true),
+              child: RichText(
+                text: const TextSpan(
+                  style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
+                  children: [
+                    TextSpan(text: "Don't have an account? "),
+                    TextSpan(
+                      text: 'Create an account',
+                      style: TextStyle(
+                        color: AppColors.primary,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
-        ),
+        ],
       ],
     );
   }

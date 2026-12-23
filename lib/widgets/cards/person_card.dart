@@ -53,7 +53,9 @@ class PersonCard extends StatelessWidget {
                     ]),
                     const SizedBox(height: 3),
                     Text(
-                      person.subtitle,
+                      person.role == UserRole.student && (person.studentId ?? '').isNotEmpty
+                          ? '${person.subtitle} · ${person.studentId}'
+                          : person.subtitle,
                       style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
                     ),
                     if (displayTags.isNotEmpty) ...[

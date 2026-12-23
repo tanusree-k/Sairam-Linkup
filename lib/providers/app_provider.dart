@@ -51,14 +51,16 @@ class DemoProvider extends ChangeNotifier {
     required String password,
     required UserRole role,
   }) {
-    final cleanEmail = email.trim().toLowerCase();
+    final cleanId = email.trim().toLowerCase();
 
     UserModel? found;
     try {
       found = _users.firstWhere(
         (u) =>
-            (u.email.toLowerCase() == cleanEmail ||
-                u.name.toLowerCase() == cleanEmail) &&
+            (u.email.toLowerCase() == cleanId ||
+                u.name.toLowerCase() == cleanId ||
+                (u.studentId ?? '').toLowerCase() == cleanId ||
+                (u.registrationNumber ?? '').toLowerCase() == cleanId) &&
             u.role == role,
       );
     } catch (_) {
@@ -66,35 +68,39 @@ class DemoProvider extends ChangeNotifier {
       try {
         final p = pool.firstWhere(
           (p) =>
-              (p.email.toLowerCase() == cleanEmail ||
-                  p.name.toLowerCase() == cleanEmail) &&
+              ((p.email.isNotEmpty && p.email.toLowerCase() == cleanId) ||
+                  p.name.toLowerCase() == cleanId ||
+                  (p.studentId ?? '').toLowerCase() == cleanId ||
+                  (p.registrationNumber ?? '').toLowerCase() == cleanId) &&
               p.role == role,
         );
         found = p.toUserModel();
       } catch (_) {
-        final generatedName = cleanEmail.contains('@')
-            ? cleanEmail
+        // Unregistered students are NOT allowed to log in independently.
+        if (role == UserRole.student) {
+          throw const PolicyViolationException(
+            'Student account not found in the authorized roster. Only pre-registered students can log in.',
+            code: 'STUDENT_NOT_AUTHORIZED',
+          );
+        }
+        final generatedName = cleanId.contains('@')
+            ? cleanId
                 .split('@')[0]
                 .split('.')
                 .map((s) =>
                     s.isEmpty ? '' : '${s[0].toUpperCase()}${s.substring(1)}')
                 .join(' ')
-            : cleanEmail;
+            : cleanId;
         found = UserModel(
           id: 'u_${DateTime.now().millisecondsSinceEpoch}',
-          name: generatedName.isNotEmpty ? generatedName : 'Sairam Member',
+          name: generatedName.isNotEmpty ? generatedName : 'Sairam Staff',
           role: role,
           department: Department.cce,
           departmentLocked: true,
-          year: role == UserRole.student ? '3' : null,
-          title: role == UserRole.staff
-              ? 'Assistant Professor'
-              : role == UserRole.management
-                  ? 'Administrator'
-                  : null,
-          email: cleanEmail,
+          title: role == UserRole.staff ? 'Assistant Professor' : 'Administrator',
+          email: cleanId,
           bio: 'Authenticated Sairam LinkUp member.',
-          skills: const ['Academics', 'Collaboration'],
+          areasOfExpertise: const ['Academics'],
         );
       }
     }
@@ -102,6 +108,30 @@ class DemoProvider extends ChangeNotifier {
     _activeUser = found;
     notifyListeners();
     return true;
+  }
+
+  /// Required password update for first-time pre-registered student login & later changes.
+  void changePassword({
+    required String newPassword,
+    required String confirmPassword,
+  }) {
+    final current = _activeUser;
+    if (current == null) return;
+    if (newPassword.trim().length < 8) {
+      throw const PolicyViolationException(
+        'New password must be at least 8 characters long.',
+        code: 'WEAK_PASSWORD',
+      );
+    }
+    if (newPassword != confirmPassword) {
+      throw const PolicyViolationException(
+        'Passwords do not match.',
+        code: 'PASSWORD_MISMATCH',
+      );
+    }
+    final updated = current.copyWith(mustChangePassword: false);
+    _syncUserEverywhere(updated);
+    notifyListeners();
   }
 
   UserModel signUp({
@@ -113,6 +143,13 @@ class DemoProvider extends ChangeNotifier {
     String? title,
     String? batch,
   }) {
+    if (role == UserRole.student) {
+      throw const PolicyViolationException(
+        'Student self-registration is disabled. Student accounts are pre-registered by the institution.',
+        code: 'STUDENT_SIGNUP_DISABLED',
+      );
+    }
+
     final newUser = UserModel(
       id: 'u_${DateTime.now().millisecondsSinceEpoch}',
       name: name.trim(),
@@ -124,10 +161,7 @@ class DemoProvider extends ChangeNotifier {
       batch: batch,
       email: email.trim(),
       bio:
-          'Registered ${role == UserRole.student ? "Student" : role == UserRole.staff ? "Staff" : "Management"} member in ${department.shortName}.',
-      skills: role == UserRole.student
-          ? const ['Campus Network', 'Problem Solving']
-          : const [],
+          'Registered ${role == UserRole.staff ? "Staff" : "Management"} member in ${department.shortName}.',
       areasOfExpertise: role == UserRole.staff
           ? const ['Teaching & Mentorship']
           : const [],
@@ -576,6 +610,14 @@ class PeopleProvider extends ChangeNotifier {
 
   List<Person> forDept(Department dept) =>
       _all.where((p) => p.department == dept).toList();
+
+  List<Person> forDeptAndYear(Department dept, String? year) => _all
+      .where((p) =>
+          p.department == dept &&
+          p.role == UserRole.student &&
+          (year == null || p.year == year))
+      .toList()
+    ..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
 
   void setRoleFilter(UserRole? role) {
     _filterRole = role;

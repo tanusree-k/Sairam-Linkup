@@ -206,11 +206,29 @@ async function handleApiRequest(req, res) {
     return true;
   }
 
-  // Auth Sign Up — Department is mandatory and locked permanently
+  // Safe public configuration endpoint (NEVER exposes service role keys)
+  if (cleanPath === '/api/config' && req.method === 'GET') {
+    sendJson(res, 200, {
+      supabaseConfigured: Boolean(process.env.SUPABASE_URL && process.env.SUPABASE_ANON_KEY),
+      supabaseUrl: process.env.SUPABASE_URL || null,
+      studentSignupEnabled: false,
+      academicYears: [1, 2, 3, 4],
+    });
+    return true;
+  }
+
+  // Auth Sign Up — Staff/Management only; Student self-registration is strictly disabled
   if (cleanPath === '/api/auth/signup' && req.method === 'POST') {
     try {
       const body = await parseBody(req);
       const { name, email, role, department, year, title, batch } = body;
+      if (String(role).toLowerCase() === 'student') {
+        sendJson(res, 403, {
+          error: 'Student self-registration is disabled. Student accounts are pre-registered by the institution.',
+          code: 'STUDENT_SIGNUP_DISABLED',
+        });
+        return true;
+      }
       if (!name || !email || !role || !department) {
         sendJson(res, 400, { error: 'Name, email, role, and department are required.' });
         return true;

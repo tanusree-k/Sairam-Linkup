@@ -5,6 +5,7 @@ import 'app/theme/app_theme.dart';
 import 'providers/app_provider.dart';
 import 'widgets/navigation/app_shell.dart';
 import 'screens/auth/sign_in_screen.dart';
+import 'screens/auth/change_password_screen.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -43,7 +44,11 @@ class SairamLinkUpApp extends StatelessWidget {
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,
       themeMode: demo.isDark ? ThemeMode.dark : ThemeMode.light,
-      home: demo.isSignedIn ? const AppShell() : const SignInScreen(),
+      home: !demo.isSignedIn
+          ? const SignInScreen()
+          : (demo.activeUser.mustChangePassword
+              ? const ChangePasswordScreen()
+              : const AppShell()),
     );
   }
 }

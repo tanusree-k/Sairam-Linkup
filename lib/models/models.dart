@@ -222,6 +222,9 @@ class UserModel {
   final bool departmentLocked;
   final String? year;
   final String? batch;
+  final String? studentId;
+  final String? registrationNumber;
+  final bool mustChangePassword;
   final String? title; // Designation for staff/management
   final String? bio;
   final List<String> skills; // Technical skills (students)
@@ -243,6 +246,9 @@ class UserModel {
     this.departmentLocked = true,
     this.year,
     this.batch,
+    this.studentId,
+    this.registrationNumber,
+    this.mustChangePassword = false,
     this.title,
     this.bio,
     this.skills = const [],
@@ -287,6 +293,9 @@ class UserModel {
     String? name,
     String? year,
     String? batch,
+    String? studentId,
+    String? registrationNumber,
+    bool? mustChangePassword,
     String? title,
     String? bio,
     List<String>? skills,
@@ -310,6 +319,9 @@ class UserModel {
       departmentLocked: true,
       year: year ?? this.year,
       batch: batch ?? this.batch,
+      studentId: studentId ?? this.studentId,
+      registrationNumber: registrationNumber ?? this.registrationNumber,
+      mustChangePassword: mustChangePassword ?? this.mustChangePassword,
       title: title ?? this.title,
       bio: bio ?? this.bio,
       skills: skills ?? this.skills,
@@ -333,6 +345,8 @@ class UserModel {
       department: department,
       year: year,
       batch: batch,
+      studentId: studentId,
+      registrationNumber: registrationNumber,
       title: title,
       bio: bio,
       skills: skills,
@@ -524,6 +538,8 @@ class Person {
   final Department department;
   final String? year;
   final String? batch;
+  final String? studentId;
+  final String? registrationNumber;
   final String? title;
   final String? bio;
   final List<String> skills;
@@ -544,6 +560,8 @@ class Person {
     required this.department,
     this.year,
     this.batch,
+    this.studentId,
+    this.registrationNumber,
     this.title,
     this.bio,
     this.skills = const [],
@@ -593,6 +611,9 @@ class Person {
       departmentLocked: true,
       year: year,
       batch: batch,
+      studentId: studentId,
+      registrationNumber: registrationNumber,
+      mustChangePassword: false,
       title: title,
       bio: bio,
       skills: skills,

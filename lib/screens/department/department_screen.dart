@@ -25,6 +25,7 @@ class DepartmentScreen extends StatefulWidget {
 class _DepartmentScreenState extends State<DepartmentScreen> with SingleTickerProviderStateMixin {
   late TabController _tabController;
   String _selectedDay = 'Monday';
+  String _selectedYear = '4'; // 'all', '1', '2', '3', '4'
   final List<String> _days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
 
   @override
@@ -462,37 +463,84 @@ class _DepartmentScreenState extends State<DepartmentScreen> with SingleTickerPr
     );
   }
 
-  // ── Students Tab ─────────────────────────────────────────────────────────────
+  // ── Students Tab (Year-wise Organization: 1st..4th Year) ────────────────────
   Widget _buildStudentsTab(Department dept) {
-    final people = context
-        .watch<PeopleProvider>()
-        .forDept(dept)
-        .where((p) => p.role == UserRole.student)
-        .toList()
-      ..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+    final yearFilter = _selectedYear == 'all' ? null : _selectedYear;
+    final people = context.watch<PeopleProvider>().forDeptAndYear(dept, yearFilter);
 
-    if (people.isEmpty) {
-      return Center(
-        child: Text(
-          'No students found for ${dept.shortName}',
-          style: const TextStyle(color: AppColors.textMuted),
-        ),
-      );
-    }
+    final yearOptions = const [
+      ('4', '4th Year'),
+      ('3', '3rd Year'),
+      ('2', '2nd Year'),
+      ('1', '1st Year'),
+      ('all', 'All Years'),
+    ];
 
-    return ListView.builder(
-      padding: const EdgeInsets.symmetric(vertical: 12),
-      itemCount: people.length,
-      itemBuilder: (context, index) {
-        final p = people[index];
-        return PersonCard(
-          person: p,
-          onTap: () => Navigator.push(
-            context,
-            MaterialPageRoute(builder: (_) => PersonDetail(person: p)),
+    return Column(
+      children: [
+        Container(
+          color: AppColors.surface,
+          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 14),
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: yearOptions.map((opt) {
+                final isSelected = _selectedYear == opt.$1;
+                final count = context
+                    .read<PeopleProvider>()
+                    .forDeptAndYear(dept, opt.$1 == 'all' ? null : opt.$1)
+                    .length;
+                return Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: ChoiceChip(
+                    label: Text('${opt.$2} ($count)'),
+                    selected: isSelected,
+                    selectedColor: AppColors.primary,
+                    backgroundColor: AppColors.background,
+                    labelStyle: TextStyle(
+                      color: isSelected ? Colors.white : AppColors.textSecondary,
+                      fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                      fontSize: 12,
+                    ),
+                    onSelected: (val) {
+                      if (val) setState(() => _selectedYear = opt.$1);
+                    },
+                  ),
+                );
+              }).toList(),
+            ),
           ),
-        );
-      },
+        ),
+        Expanded(
+          child: people.isEmpty
+              ? Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Text(
+                      yearFilter == null
+                          ? 'No students found for ${dept.shortName}'
+                          : 'No Year $yearFilter students imported yet for ${dept.shortName}.',
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(color: AppColors.textMuted),
+                    ),
+                  ),
+                )
+              : ListView.builder(
+                  padding: const EdgeInsets.symmetric(vertical: 10),
+                  itemCount: people.length,
+                  itemBuilder: (context, index) {
+                    final p = people[index];
+                    return PersonCard(
+                      person: p,
+                      onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (_) => PersonDetail(person: p)),
+                      ),
+                    );
+                  },
+                ),
+        ),
+      ],
     );
   }
 

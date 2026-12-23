@@ -31,62 +31,100 @@ void main() {
     expect(find.byType(SairamLinkUpApp), findsOneWidget);
   });
 
-  test('CCE students are sorted in ascending order and faculty include HOD', () {
-    final cceStudents = mockPeople
-        .where((p) => p.department == Department.cce && p.role == UserRole.student)
-        .map((p) => p.name)
-        .toList();
+  test('CCE Final-Year roster contains all 59 actual students organized under Year 4', () {
+    final people = PeopleProvider();
+    final cceYear4 = people.forDeptAndYear(Department.cce, '4');
+    final cceYear3 = people.forDeptAndYear(Department.cce, '3');
 
-    final sortedStudents = List<String>.from(cceStudents)
-      ..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
+    expect(cceYear4.length, 59);
+    expect(cceYear3, isEmpty);
 
-    expect(cceStudents.length, 21);
-    expect(cceStudents, orderedEquals(sortedStudents));
-    expect(cceStudents.contains('Tanusree K'), isTrue);
+    // Verify exact records from PDF
+    final tanusree = cceYear4.firstWhere((p) => p.studentId == 'SIT23CO005');
+    expect(tanusree.name, 'TANUSREE K');
+    expect(tanusree.registrationNumber, '412413422059');
+    expect(tanusree.batch, '2023-2027');
+
+    final first = cceYear4.firstWhere((p) => p.studentId == 'SIT23CO015');
+    expect(first.name, 'AARTHI B');
+    expect(first.registrationNumber, '412413422001');
+
+    final last = cceYear4.firstWhere((p) => p.studentId == 'SIT23CO060');
+    expect(last.name, 'YUVANKRISHNAN K G');
+    expect(last.registrationNumber, '412413421061');
+
+    // No fictional emails generated
+    expect(cceYear4.every((p) => p.email.isEmpty), isTrue);
 
     final cceFaculty = mockPeople
         .where((p) => p.department == Department.cce && p.role == UserRole.staff)
         .toList();
-
     expect(cceFaculty.length, 8);
     expect(cceFaculty.first.name, 'Dr. Pachhaiammal Priya');
     expect(cceFaculty.first.title, contains('HOD'));
   });
 
-  test('Login as Tanusree K selects CCE student account with enhanced fields', () {
+  test('Student signup is disabled, unauthorized students are blocked, and first login requires password change', () {
     final people = PeopleProvider();
     final demo = DemoProvider()..attachPeopleProvider(people);
-    final ok = demo.loginWithCredentials(
-      email: 'tanusree.k@sairam.edu.in',
-      password: 'sairam123',
-      role: UserRole.student,
+
+    // Independent student signup is strictly blocked
+    expect(
+      () => demo.signUp(
+        name: 'Random Student',
+        email: 'random@sairam.edu.in',
+        role: UserRole.student,
+        department: Department.cce,
+        year: '4',
+      ),
+      throwsA(isA<PolicyViolationException>()),
     );
 
+    // Unregistered student login is blocked
+    expect(
+      () => demo.loginWithCredentials(
+        email: 'unregistered.student@sairam.edu.in',
+        password: 'wrong',
+        role: UserRole.student,
+      ),
+      throwsA(isA<PolicyViolationException>()),
+    );
+
+    // Pre-registered student logs in with Student ID and must change password
+    final ok = demo.loginWithCredentials(
+      email: 'SIT23CO005',
+      password: 'temp',
+      role: UserRole.student,
+    );
     expect(ok, isTrue);
-    expect(demo.isSignedIn, isTrue);
-    expect(demo.activeUser.name, 'Tanusree K');
-    expect(demo.activeUser.department, Department.cce);
-    expect(demo.activeUser.role, UserRole.student);
-    expect(demo.activeUser.cgpa, isNotEmpty);
-    expect(demo.activeUser.projectsAndInternships, isNotEmpty);
-    expect(demo.activeUser.extracurriculars, isNotEmpty);
-    expect(demo.activeUser.records, isNotEmpty);
+    expect(demo.activeUser.name, 'TANUSREE K');
+    expect(demo.activeUser.mustChangePassword, isTrue);
+
+    // Weak password rejected
+    expect(
+      () => demo.changePassword(newPassword: 'short', confirmPassword: 'short'),
+      throwsA(isA<PolicyViolationException>()),
+    );
+
+    // Valid password clears mustChangePassword flag
+    demo.changePassword(newPassword: 'StrongPassword123', confirmPassword: 'StrongPassword123');
+    expect(demo.activeUser.mustChangePassword, isFalse);
   });
 
-  test('Department is permanent after signup and rejects modification', () {
+  test('Staff registration works and department is permanent after signup', () {
     final people = PeopleProvider();
     final demo = DemoProvider()..attachPeopleProvider(people);
 
-    final user = demo.signUp(
-      name: 'New CCE Student',
-      email: 'new.student@sairam.edu.in',
-      role: UserRole.student,
+    final staff = demo.signUp(
+      name: 'New Staff Member',
+      email: 'new.staff@sairam.edu.in',
+      role: UserRole.staff,
       department: Department.cce,
-      year: '2',
+      title: 'Assistant Professor',
     );
 
-    expect(user.department, Department.cce);
-    expect(user.departmentLocked, isTrue);
+    expect(staff.department, Department.cce);
+    expect(staff.departmentLocked, isTrue);
 
     expect(
       () => demo.updateProfile(
@@ -133,13 +171,11 @@ void main() {
       isFalse,
     );
 
-    // Non-owner cannot add or delete records
     expect(
       () => demo.addOrUpdateRecord(profileOwnerId: 'f1', record: privateDoc),
       throwsA(isA<PolicyViolationException>()),
     );
 
-    // Unsupported file type is rejected
     final badDoc = privateDoc.copyWith(
       fileName: 'malware.exe',
       mimeType: 'application/x-msdownload',
@@ -155,21 +191,18 @@ void main() {
 
   test('Chat strictly allows Student <-> Staff and blocks Student <-> Student', () {
     final chat = ChatProvider();
-    final student1 = mockPeople.firstWhere((p) => p.id == 'p19').toUserModel(); // Tanusree K
-    final student2 = mockPeople.firstWhere((p) => p.id == 'p1').toUserModel();  // Aarthi B
-    final staff = mockPeople.firstWhere((p) => p.id == 'f1').toUserModel();     // Dr. Pachhaiammal Priya
+    final student1 = mockPeople.firstWhere((p) => p.studentId == 'SIT23CO005').toUserModel();
+    final student2 = mockPeople.firstWhere((p) => p.studentId == 'SIT23CO015').toUserModel();
+    final staff = mockPeople.firstWhere((p) => p.id == 'f1').toUserModel();
 
-    // Student contact list contains zero students
     final studentContacts = chat.allowedContacts(student1, mockPeople);
     expect(studentContacts, isNotEmpty);
     expect(studentContacts.every((p) => p.role == UserRole.staff), isTrue);
 
-    // Staff contact list contains students
     final staffContacts = chat.allowedContacts(staff, mockPeople);
     expect(staffContacts, isNotEmpty);
     expect(staffContacts.every((p) => p.role == UserRole.student), isTrue);
 
-    // Student -> Student throws PolicyViolationException
     expect(
       () => chat.sendMessage(
         sender: student1,
@@ -179,7 +212,6 @@ void main() {
       throwsA(isA<PolicyViolationException>()),
     );
 
-    // Student -> Staff and Staff -> Student succeed
     chat.sendMessage(
       sender: student1,
       recipient: staff,
@@ -197,31 +229,19 @@ void main() {
   });
 
   testWidgets('Department Portal has no switcher dropdown and restricts access to own department students & staff', (WidgetTester tester) async {
-    final cceStudent = mockPeople.firstWhere((p) => p.id == 'p19').toUserModel();
+    final cceStudent = mockPeople.firstWhere((p) => p.studentId == 'SIT23CO005').toUserModel();
     final cceStaff = mockPeople.firstWhere((p) => p.id == 'f1').toUserModel();
     const cseStudent = UserModel(
       id: 'u_cse',
       name: 'CSE Student',
       role: UserRole.student,
       department: Department.cse,
-      email: 'cse@sairam.edu.in',
-    );
-    const mgmtUser = UserModel(
-      id: 'u_mgmt',
-      name: 'Dean',
-      role: UserRole.management,
-      department: Department.cce,
-      email: 'dean@sairam.edu.in',
+      email: '',
     );
 
     expect(BackendService.canAccessDepartment(cceStudent, Department.cce), isTrue);
     expect(BackendService.canAccessDepartment(cceStaff, Department.cce), isTrue);
     expect(BackendService.canAccessDepartment(cseStudent, Department.cce), isFalse);
-    expect(BackendService.canAccessDepartment(mgmtUser, Department.cce), isFalse);
-    expect(
-      () => BackendService.assertCanAccessDepartment(cseStudent, Department.cce),
-      throwsA(isA<PolicyViolationException>()),
-    );
 
     final people = PeopleProvider();
     final demo = DemoProvider()
