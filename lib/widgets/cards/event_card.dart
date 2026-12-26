@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import '../../models/models.dart';
 import '../../providers/app_provider.dart';
 import '../../app/theme/app_colors.dart';
+import '../../utils/url_opener.dart';
 import '../common/clay_card.dart';
 import '../common/category_chip.dart';
 
@@ -17,8 +18,10 @@ class EventCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final demo = context.watch<DemoProvider>();
+    final isStudent = demo.activeUser.role == UserRole.student;
     final provider = context.watch<EventProvider>();
-    final isRsvpd = provider.isRsvpd(event.id);
+    final isApplied = provider.isRsvpd(event.id);
     final color = eventCategoryColor(event.category);
     final daysLeft = event.date.difference(DateTime.now()).inDays;
 
@@ -107,19 +110,52 @@ class EventCard extends StatelessWidget {
                 Expanded(child: _infoChip(Icons.location_on_rounded, event.venue, color)),
                 const SizedBox(width: 8),
                 GestureDetector(
-                  onTap: () => provider.toggleRsvp(event.id),
+                  onTap: () async {
+                    if (isStudent) {
+                      final link = event.registrationLink;
+                      if (!isApplied && link != null && link.isNotEmpty) {
+                        await openExternalUrl(link);
+                      }
+                      provider.toggleRsvp(event.id);
+                      if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              isApplied
+                                  ? 'Application withdrawn for ${event.title}'
+                                  : 'Applied for ${event.title}',
+                            ),
+                            duration: const Duration(seconds: 2),
+                          ),
+                        );
+                      }
+                    } else {
+                      provider.toggleRsvp(event.id);
+                    }
+                  },
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 180),
                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
                     decoration: BoxDecoration(
-                      color: isRsvpd ? AppColors.primary : AppColors.surface,
+                      color: isApplied ? AppColors.primary : AppColors.surface,
                       borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: isRsvpd ? AppColors.primary : AppColors.border),
+                      border: Border.all(color: isApplied ? AppColors.primary : AppColors.border),
                     ),
                     child: Row(mainAxisSize: MainAxisSize.min, children: [
-                      Icon(isRsvpd ? Icons.check_circle_rounded : Icons.event_available_rounded, size: 14, color: isRsvpd ? Colors.white : AppColors.primary),
+                      Icon(
+                        isApplied
+                            ? Icons.check_circle_rounded
+                            : (isStudent ? Icons.open_in_new_rounded : Icons.event_available_rounded),
+                        size: 14,
+                        color: isApplied ? Colors.white : AppColors.primary,
+                      ),
                       const SizedBox(width: 5),
-                      Text(isRsvpd ? 'RSVP\'d' : 'RSVP', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: isRsvpd ? Colors.white : AppColors.primary)),
+                      Text(
+                        isStudent
+                            ? (isApplied ? 'Applied' : 'Apply')
+                            : (isApplied ? 'RSVP\'d' : 'RSVP'),
+                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: isApplied ? Colors.white : AppColors.primary),
+                      ),
                     ]),
                   ),
                 ),

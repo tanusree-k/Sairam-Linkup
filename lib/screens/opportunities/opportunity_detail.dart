@@ -1,10 +1,12 @@
 // lib/screens/opportunities/opportunity_detail.dart
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
 import '../../models/models.dart';
 import '../../providers/app_provider.dart';
 import '../../app/theme/app_colors.dart';
+import '../../utils/url_opener.dart';
 import '../../widgets/common/clay_card.dart';
 import '../../widgets/common/category_chip.dart';
 
@@ -269,28 +271,90 @@ class OpportunityDetail extends StatelessWidget {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 24),
+                  // Apply Link Card
+                  if (opportunity.applyUrl != null && opportunity.applyUrl!.isNotEmpty) ...[
+                    ClayCard(
+                      child: Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Row(
+                              children: [
+                                Icon(Icons.link_rounded, size: 20, color: AppColors.primary),
+                                SizedBox(width: 8),
+                                Text(
+                                  'Application Link',
+                                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.textPrimary),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 10),
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: InkWell(
+                                    onTap: () => openExternalUrl(opportunity.applyUrl!),
+                                    child: Text(
+                                      opportunity.applyUrl!,
+                                      style: const TextStyle(
+                                        fontSize: 13.5,
+                                        color: AppColors.primary,
+                                        fontWeight: FontWeight.w600,
+                                        decoration: TextDecoration.underline,
+                                      ),
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                ),
+                                IconButton(
+                                  tooltip: 'Copy link',
+                                  icon: const Icon(Icons.copy_rounded, size: 18, color: AppColors.textSecondary),
+                                  onPressed: () {
+                                    Clipboard.setData(ClipboardData(text: opportunity.applyUrl!));
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      const SnackBar(content: Text('Apply link copied to clipboard')),
+                                    );
+                                  },
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                  ],
+                  const SizedBox(height: 8),
 
-                  // Apply / Express Interest Button
+                  // Apply Button
                   SizedBox(
                     width: double.infinity,
                     height: 52,
                     child: ElevatedButton(
                       onPressed: isExpired
                           ? null
-                          : () {
-                              provider.toggleInterest(opportunity.id);
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text(
-                                    isInterested
-                                        ? 'Application withdrawn for ${opportunity.company}'
-                                        : 'Demo: Interest registered for ${opportunity.company}!',
+                          : () async {
+                              final url = opportunity.applyUrl;
+                              if (url != null && url.isNotEmpty) {
+                                await openExternalUrl(url);
+                              }
+                              if (!isInterested) {
+                                provider.toggleInterest(opportunity.id);
+                              }
+                              if (context.mounted) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text(
+                                      url != null && url.isNotEmpty
+                                          ? 'Opening application portal for ${opportunity.company}…'
+                                          : 'Applied for ${opportunity.role} at ${opportunity.company}',
+                                    ),
+                                    backgroundColor: AppColors.primary,
+                                    duration: const Duration(seconds: 2),
                                   ),
-                                  backgroundColor: isInterested ? AppColors.textSecondary : AppColors.secondary,
-                                  duration: const Duration(seconds: 2),
-                                ),
-                              );
+                                );
+                              }
                             },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: isInterested ? AppColors.secondary : AppColors.primary,
@@ -302,7 +366,7 @@ class OpportunityDetail extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Icon(
-                            isInterested ? Icons.check_circle_rounded : Icons.send_rounded,
+                            isInterested ? Icons.check_circle_rounded : Icons.open_in_new_rounded,
                             size: 20,
                           ),
                           const SizedBox(width: 8),
@@ -310,19 +374,12 @@ class OpportunityDetail extends StatelessWidget {
                             isExpired
                                 ? 'Applications Closed'
                                 : isInterested
-                                    ? 'Applied (Demo)'
-                                    : 'Express Interest (Demo)',
+                                    ? 'Applied · Open Link Again'
+                                    : 'Apply Now',
                             style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
                           ),
                         ],
                       ),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  const Center(
-                    child: Text(
-                      'Demo feature: No real application or network call is made.',
-                      style: TextStyle(fontSize: 11, color: AppColors.textMuted, fontStyle: FontStyle.italic),
                     ),
                   ),
                   const SizedBox(height: 32),

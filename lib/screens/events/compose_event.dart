@@ -18,13 +18,14 @@ class _ComposeEventState extends State<ComposeEvent> {
   final _descCtrl = TextEditingController();
   final _venueCtrl = TextEditingController();
   final _timeCtrl = TextEditingController(text: '10:00 AM');
+  final _linkCtrl = TextEditingController();
   EventCategory _category = EventCategory.workshop;
   DateTime _date = DateTime.now().add(const Duration(days: 7));
   bool _isCollegeWide = true;
   bool _saving = false;
 
   @override
-  void dispose() { _titleCtrl.dispose(); _descCtrl.dispose(); _venueCtrl.dispose(); _timeCtrl.dispose(); super.dispose(); }
+  void dispose() { _titleCtrl.dispose(); _descCtrl.dispose(); _venueCtrl.dispose(); _timeCtrl.dispose(); _linkCtrl.dispose(); super.dispose(); }
 
   @override
   Widget build(BuildContext context) {
@@ -64,6 +65,9 @@ class _ComposeEventState extends State<ComposeEvent> {
               const SizedBox(height: 12),
               _lbl('Venue *'), const SizedBox(height: 6),
               TextField(controller: _venueCtrl, decoration: const InputDecoration(hintText: 'e.g. Seminar Hall, Block A')),
+              const SizedBox(height: 12),
+              _lbl('Registration / Apply Link (optional)'), const SizedBox(height: 6),
+              TextField(controller: _linkCtrl, keyboardType: TextInputType.url, decoration: const InputDecoration(hintText: 'https://...')),
               const SizedBox(height: 12),
               Row(children: [
                 Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -146,6 +150,7 @@ class _ComposeEventState extends State<ComposeEvent> {
       host: user.name,
       category: _category,
       isCollegeWide: _isCollegeWide,
+      registrationLink: _linkCtrl.text.trim().isEmpty ? null : _linkCtrl.text.trim(),
     );
     ctx.read<EventProvider>().addEvent(e);
     Navigator.pop(ctx);

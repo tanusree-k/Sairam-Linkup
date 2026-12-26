@@ -475,6 +475,7 @@ class Opportunity {
   final DateTime deadline;
   final String? packageInfo;
   final String stipend;
+  final String? applyUrl;
 
   const Opportunity({
     required this.id,
@@ -489,6 +490,7 @@ class Opportunity {
     required this.deadline,
     this.packageInfo,
     this.stipend = '',
+    this.applyUrl,
   });
 
   String get typeLabel {

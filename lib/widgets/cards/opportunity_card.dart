@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import '../../models/models.dart';
 import '../../providers/app_provider.dart';
 import '../../app/theme/app_colors.dart';
+import '../../utils/url_opener.dart';
 import '../common/clay_card.dart';
 import '../common/category_chip.dart';
 
@@ -126,14 +127,26 @@ class OpportunityCard extends StatelessWidget {
                   ),
                   const Spacer(),
                   GestureDetector(
-                    onTap: () {
-                      provider.toggleInterest(opp.id);
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(isInterested ? 'Interest withdrawn (demo only)' : '✅ Interest noted! This is a demo — no real application submitted.'),
-                          duration: const Duration(seconds: 3),
-                        ),
-                      );
+                    onTap: () async {
+                      final url = opp.applyUrl;
+                      if (url != null && url.isNotEmpty) {
+                        await openExternalUrl(url);
+                      }
+                      if (!isInterested) {
+                        provider.toggleInterest(opp.id);
+                      }
+                      if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              url != null && url.isNotEmpty
+                                  ? 'Opening apply link for ${opp.company}…'
+                                  : 'Applied for ${opp.role} at ${opp.company}',
+                            ),
+                            duration: const Duration(seconds: 2),
+                          ),
+                        );
+                      }
                     },
                     child: AnimatedContainer(
                       duration: const Duration(milliseconds: 200),
@@ -144,9 +157,20 @@ class OpportunityCard extends StatelessWidget {
                         border: Border.all(color: _typeColor),
                         boxShadow: [BoxShadow(color: _typeColor.withOpacity(0.2), blurRadius: 6, offset: const Offset(0, 2))],
                       ),
-                      child: Text(
-                        isInterested ? '✓ Interested' : 'Show Interest',
-                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: isInterested ? Colors.white : _typeColor),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            isInterested ? Icons.check_circle_rounded : Icons.open_in_new_rounded,
+                            size: 13,
+                            color: isInterested ? Colors.white : _typeColor,
+                          ),
+                          const SizedBox(width: 5),
+                          Text(
+                            isInterested ? 'Applied' : 'Apply',
+                            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: isInterested ? Colors.white : _typeColor),
+                          ),
+                        ],
                       ),
                     ),
                   ),

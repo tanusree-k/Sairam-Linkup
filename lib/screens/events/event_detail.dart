@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import '../../models/models.dart';
 import '../../providers/app_provider.dart';
 import '../../app/theme/app_colors.dart';
+import '../../utils/url_opener.dart';
 import '../../widgets/common/clay_card.dart';
 import '../../widgets/common/category_chip.dart';
 
@@ -14,8 +15,10 @@ class EventDetail extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final demo = context.watch<DemoProvider>();
+    final isStudent = demo.activeUser.role == UserRole.student;
     final provider = context.watch<EventProvider>();
-    final isRsvpd = provider.isRsvpd(event.id);
+    final isApplied = provider.isRsvpd(event.id);
     final color = eventCategoryColor(event.category);
 
     return Scaffold(
@@ -79,23 +82,62 @@ class EventDetail extends StatelessWidget {
                     width: double.infinity,
                     child: ElevatedButton.icon(
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: isRsvpd ? AppColors.secondary : AppColors.primary,
+                        backgroundColor: isApplied ? AppColors.secondary : AppColors.primary,
                         padding: const EdgeInsets.symmetric(vertical: 16),
                       ),
-                      onPressed: () => provider.toggleRsvp(event.id),
-                      icon: Icon(isRsvpd ? Icons.check_circle_rounded : Icons.event_available_rounded, color: Colors.white),
-                      label: Text(isRsvpd ? 'RSVP Confirmed ✓' : 'RSVP for this Event', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
+                      onPressed: () async {
+                        if (isStudent) {
+                          final link = event.registrationLink;
+                          if (!isApplied && link != null && link.isNotEmpty) {
+                            await openExternalUrl(link);
+                          }
+                          provider.toggleRsvp(event.id);
+                          if (context.mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  isApplied
+                                      ? 'Application withdrawn for ${event.title}'
+                                      : 'Application opened for ${event.title}',
+                                ),
+                                backgroundColor: isApplied ? AppColors.textSecondary : AppColors.primary,
+                              ),
+                            );
+                          }
+                        } else {
+                          provider.toggleRsvp(event.id);
+                        }
+                      },
+                      icon: Icon(
+                        isApplied
+                            ? Icons.check_circle_rounded
+                            : (isStudent ? Icons.open_in_new_rounded : Icons.event_available_rounded),
+                        color: Colors.white,
+                      ),
+                      label: Text(
+                        isStudent
+                            ? (isApplied ? 'Applied ✓' : 'Apply for this Event')
+                            : (isApplied ? 'RSVP Confirmed ✓' : 'RSVP for this Event'),
+                        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700),
+                      ),
                     ),
                   ),
-                  if (isRsvpd) ...[
+                  if (isApplied) ...[
                     const SizedBox(height: 10),
                     ClayCard(
                       color: AppColors.clayGreen,
                       padding: const EdgeInsets.all(12),
-                      child: const Row(children: [
-                        Icon(Icons.check_circle_rounded, color: AppColors.success, size: 18),
-                        SizedBox(width: 8),
-                        Expanded(child: Text('You\'ve RSVP\'d! This is a demo — no real registration is made.', style: TextStyle(fontSize: 12, color: AppColors.success, fontWeight: FontWeight.w500))),
+                      child: Row(children: [
+                        const Icon(Icons.check_circle_rounded, color: AppColors.success, size: 18),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            isStudent
+                                ? 'You have applied for this event.'
+                                : 'You\'ve RSVP\'d! This is a demo — no real registration is made.',
+                            style: const TextStyle(fontSize: 12, color: AppColors.success, fontWeight: FontWeight.w500),
+                          ),
+                        ),
                       ]),
                     ),
                   ],

@@ -7,6 +7,8 @@ import 'package:sairam_linkup/main.dart';
 import 'package:sairam_linkup/models/models.dart';
 import 'package:sairam_linkup/providers/app_provider.dart';
 import 'package:sairam_linkup/screens/department/department_screen.dart';
+import 'package:sairam_linkup/screens/events/event_detail.dart';
+import 'package:sairam_linkup/widgets/cards/event_card.dart';
 import 'package:sairam_linkup/services/backend_service.dart';
 
 void main() {
@@ -267,5 +269,49 @@ void main() {
     expect(find.text('Department Portal'), findsOneWidget);
     expect(find.byType(DropdownButton<Department>), findsNothing);
     expect(find.text('Computer and Communication Engineering'), findsOneWidget);
+  });
+
+  testWidgets('Student login shows Apply button instead of RSVP in events, and careers have internship apply links', (WidgetTester tester) async {
+    final cceStudent = mockPeople.firstWhere((p) => p.studentId == 'SIT23CO005').toUserModel();
+    final people = PeopleProvider();
+    final demo = DemoProvider()
+      ..attachPeopleProvider(people)
+      ..signIn(cceStudent);
+    final events = EventProvider();
+
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider.value(value: people),
+          ChangeNotifierProvider.value(value: demo),
+          ChangeNotifierProvider.value(value: events),
+        ],
+        child: MaterialApp(home: Scaffold(body: EventCard(event: mockEvents.first))),
+      ),
+    );
+
+    expect(find.text('Apply'), findsOneWidget);
+    expect(find.text('RSVP'), findsNothing);
+
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider.value(value: people),
+          ChangeNotifierProvider.value(value: demo),
+          ChangeNotifierProvider.value(value: events),
+        ],
+        child: MaterialApp(home: EventDetail(event: mockEvents.first)),
+      ),
+    );
+
+    expect(find.text('Apply for this Event'), findsOneWidget);
+    expect(find.textContaining('RSVP'), findsNothing);
+
+    final internships = mockOpportunities.where((o) => o.type == OpportunityType.internship).toList();
+    expect(internships.length, greaterThanOrEqualTo(5));
+    expect(
+      mockOpportunities.every((o) => o.applyUrl != null && o.applyUrl!.startsWith('https://')),
+      isTrue,
+    );
   });
 }
